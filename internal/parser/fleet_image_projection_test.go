@@ -49,3 +49,15 @@ func TestFleetImageProjection(t *testing.T) {
 		})
 	}
 }
+
+func TestFleetCodexTrailingNULPadding(t *testing.T) {
+	const record = "{\"type\":\"session_meta\",\"payload\":{}}\n"
+	var out bytes.Buffer
+	input := record + strings.Repeat("\x00", 3139)
+	require.NoError(t, ProjectFleetImageJSONL(t.Context(), &out, strings.NewReader(input), AgentCodex))
+	assert.Equal(t, record, out.String())
+	for _, incomplete := range []string{"\x00\x00", record + "{\"partial\":\x00", record + "{\"partial\":"} {
+		require.ErrorContains(t, ProjectFleetImageJSONL(t.Context(), &out, strings.NewReader(incomplete), AgentCodex), "incomplete final JSONL record")
+	}
+	require.ErrorContains(t, ProjectFleetImageJSONL(t.Context(), &out, strings.NewReader(input), AgentClaude), "incomplete final JSONL record")
+}

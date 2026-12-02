@@ -836,6 +836,11 @@ fixtures retain this field; missing identities remain source-local.
   stored MCP image content and structured screenshot data URLs. The
   worker removes those bytes from the upload copy while preserving the
   JSONL record order. `TestFleetImageProjection` covers those forms.
+- **Codex rollout endings (2026-12-02):** Three observed JSONL files had a
+  complete JSON record and newline followed by 615, 1,026, or 3,139 NUL
+  bytes. Fleet omits this final padding from the upload. A partial JSON
+  record still waits for a subsequent capture.
+  `TestFleetCodexTrailingNULPadding` covers both endings.
 
 - **Reasoning, compaction, and usage repeats (checked 2026-11-11 at
   `87b7bdbf2efb9cb6fb15d821ef535061012c0138`):** The pinned

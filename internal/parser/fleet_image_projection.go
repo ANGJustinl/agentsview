@@ -36,13 +36,23 @@ func ProjectFleetLog(ctx context.Context, dst io.Writer, path string, agent Agen
 // default Scanner buffer. Only the device's upload stream is projected.
 func ProjectFleetImageJSONL(ctx context.Context, dst io.Writer, src io.Reader, agent AgentType) error {
 	scanner := bufio.NewScanner(src)
-	scanner.Split(fleetJSONLRecord)
+	sawCodexRecord := false
+	scanner.Split(func(data []byte, eof bool) (int, []byte, error) {
+		// Some rollouts end with unused zero-filled space after the final newline.
+		if eof && sawCodexRecord && len(data) > 0 && data[0] == 0 && len(bytes.Trim(data, "\x00")) == 0 {
+			return len(data), nil, nil
+		}
+		return fleetJSONLRecord(data, eof)
+	})
 	scanner.Buffer(make([]byte, 64<<10), 128<<20)
 	for scanner.Scan() {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 		record := scanner.Bytes()
+		if agent == AgentCodex && !sawCodexRecord {
+			sawCodexRecord = json.Valid(record)
+		}
 		if len(bytes.TrimSpace(record)) != 0 &&
 			(bytes.Contains(record, []byte("image")) || bytes.Contains(record, []byte("base64"))) {
 			projected, changed, err := projectFleetImageValue(record, agent, "", false, 0)
