@@ -526,7 +526,7 @@ func (p *codexProvider) PlanRawCapture(
 		}
 		entries = append(entries, RawCaptureEntry{Path: filepath.ToSlash(metadataRel), LocalPath: metadataPath})
 	}
-	if parentID, needed := codexReplayParentIDContext(ctx, src.Path); needed {
+	if parentID := captureReplayParentID(ctx, src.Path); parentID != "" {
 		resolvedSource, err := filepath.EvalSymlinks(src.Path)
 		if err != nil {
 			return RawCapturePlan{}, invalidRawCapturePlan(

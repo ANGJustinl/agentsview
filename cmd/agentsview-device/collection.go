@@ -10,11 +10,13 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log"
 	"mime/multipart"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -36,6 +38,15 @@ func supportedProviders() []string {
 }
 
 func collect(ctx context.Context, c config, stateDir string, policy fleet.Policy) error {
+	if slices.Contains(policy.Providers, string(parser.AgentCodex)) {
+		var save func() error
+		ctx, save = parser.WithCodexReplayParentCache(ctx, filepath.Join(stateDir, "codex-replay-parents-v1.json"))
+		defer func() {
+			if err := save(); err != nil {
+				log.Print("could not save Codex replay parent cache")
+			}
+		}()
+	}
 	if c.RawCredential != "" {
 		return collectRaw(ctx, c, stateDir, policy.Providers)
 	}

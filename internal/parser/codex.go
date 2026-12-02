@@ -2120,15 +2120,19 @@ func codexReplayParentIDContext(
 		return "", false
 	}
 	defer f.Close()
+	parentID, err := scanCodexReplayParent(ctx, f)
+	return parentID, err == nil && parentID != ""
+}
 
+func scanCodexReplayParent(ctx context.Context, reader io.Reader) (string, error) {
 	sessionID := ""
 	parentID := ""
 	resolutionNeeded := false
-	scanner := bufio.NewScanner(ctxio.Reader{Context: ctx, Reader: f})
+	scanner := bufio.NewScanner(ctxio.Reader{Context: ctx, Reader: reader})
 	scanner.Buffer(make([]byte, 0, 64*1024), maxLineSize)
 	for scanner.Scan() {
 		if ctx.Err() != nil {
-			return "", false
+			return "", ctx.Err()
 		}
 		line := strings.TrimSpace(scanner.Text())
 		if !gjson.Valid(line) {
@@ -2158,10 +2162,13 @@ func codexReplayParentIDContext(
 			continue
 		}
 	}
-	if scanner.Err() != nil || parentID == "" || !resolutionNeeded {
-		return "", false
+	if err := scanner.Err(); err != nil {
+		return "", err
 	}
-	return strings.Clone(parentID), true
+	if !resolutionNeeded {
+		return "", nil
+	}
+	return strings.Clone(parentID), nil
 }
 
 // parseSessionSnapshot parses exactly the raw-size snapshot captured from f.

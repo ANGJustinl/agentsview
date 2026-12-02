@@ -133,6 +133,11 @@ func openCodexRolloutLines(path string) (io.ReadCloser, error) {
 	if err != nil {
 		return nil, err
 	}
+	return codexRolloutLinesFromFile(f, path)
+}
+
+// codexRolloutLinesFromFile takes ownership of f, including on decoder errors.
+func codexRolloutLinesFromFile(f *os.File, path string) (io.ReadCloser, error) {
 	if !isCompressedCodexRolloutPath(path) {
 		return f, nil
 	}
