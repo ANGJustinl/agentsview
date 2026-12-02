@@ -39,6 +39,7 @@ func TestSyncWorkerProfilesActualPass(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := testConfigWithClaudeFixture(t)
+			enableFixtureProvider(t, cfg.DataDir, "claude")
 			root := filepath.Join(t.TempDir(), "profiles")
 			if tc.badDirectory {
 				// A regular file where the profile root belongs makes the

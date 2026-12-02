@@ -95,9 +95,11 @@ export type GoalPart = { kind: "goal"; value: Goal } | { kind: "text"; value: st
 
 // Only recognize a control record on its own line, outside a Markdown fence.
 // Desktop exports can backslash-escape the tags and the line breaks.
-const GOAL_OR_FENCE = /^ {0,3}(?:(`{3,}|~{3,})([^\r\n]*)|(\\?)<codex_internal_context[ \t]+source=["']user_goal["'][ \t]*\\?>\\?)/gm;
+const GOAL_OR_FENCE =
+  /^ {0,3}(?:(`{3,}|~{3,})([^\r\n]*)|(\\?)<codex_internal_context[ \t]+source=["']user_goal["'][ \t]*\\?>\\?)/gm;
 const GOAL_END = /\\?<\/codex_internal_context\\?>\\?/g;
-const SET_GOAL = /^User set the goal:\s*"([\s\S]+?)"\.?(?:\s+User set goal status:\s*"([^"\r\n]+)"\.?)?$/;
+const SET_GOAL =
+  /^User set the goal:\s*"([\s\S]+?)"\.?(?:\s+User set goal status:\s*"([^"\r\n]+)"\.?)?$/;
 const SET_STATUS = /^User set goal status:\s*"([^"\r\n]+)"\.?$/;
 
 export function parseGoalParts(content: string): GoalPart[] | null {
@@ -112,7 +114,7 @@ export function parseGoalParts(content: string): GoalPart[] | null {
     const value = raw.replace(/^(?:[ \t]*\\?[ \t]*\r?\n)+|(?:\r?\n[ \t]*\\?[ \t]*)+$/g, "");
     if (value.trim()) parts.push({ kind: "text", value });
   }
-  for (let match; (match = markers.exec(content)); ) {
+  for (let match; (match = markers.exec(content));) {
     const delimiter = match[1];
     if (delimiter) {
       if (!fence) fence = delimiter;

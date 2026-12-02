@@ -567,6 +567,7 @@ func TestSyncWorkerRealSpawnEmitsTerminalResult(t *testing.T) {
 		t.Skip("real-spawn worker test re-execs the binary; skipped in -short")
 	}
 	cfg := testConfigWithClaudeFixture(t)
+	enableFixtureProvider(t, cfg.DataDir, "claude")
 	claudeDir := cfg.AgentDirs[parser.AgentClaude][0]
 
 	cmd := exec.CommandContext(t.Context(),

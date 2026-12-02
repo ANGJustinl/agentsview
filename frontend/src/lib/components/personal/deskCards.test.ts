@@ -113,19 +113,24 @@ describe("parseGoalParts", () => {
   });
 
   it("keeps the other text in the message", () => {
-    expect(parseGoalParts(block + "\n\n继续做下一步")?.at(-1)).toEqual({ kind: "text", value: "继续做下一步" });
+    expect(parseGoalParts(block + "\n\n继续做下一步")?.at(-1)).toEqual({
+      kind: "text",
+      value: "继续做下一步",
+    });
   });
 
   it("keeps raw and escaped status transitions in order with surrounding prose", () => {
-    const paused = '<codex_internal_context source="user_goal">\nUser set goal status: "paused".\n</codex_internal_context>';
-    const active = '\\<codex_internal_context source="user_goal">\\\r\nUser set goal status: "active".\\\r\n\\</codex_internal_context>';
+    const paused =
+      '<codex_internal_context source="user_goal">\nUser set goal status: "paused".\n</codex_internal_context>';
+    const active =
+      '\\<codex_internal_context source="user_goal">\\\r\nUser set goal status: "active".\\\r\n\\</codex_internal_context>';
     expect(parseGoalParts("Before\n" + paused + "\n\\\n" + active + "After")).toEqual([
       { kind: "text", value: "Before" },
       { kind: "goal", value: { goal: "", status: "paused" } },
       { kind: "goal", value: { goal: "", status: "active" } },
       { kind: "text", value: "After" },
     ]);
-    expect(parseGoalParts("~~~xml\n"+paused+"\n~~~")).toBeNull();
+    expect(parseGoalParts("~~~xml\n" + paused + "\n~~~")).toBeNull();
   });
 
   it("leaves goal continuation prompts and plain text alone", () => {

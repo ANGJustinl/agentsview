@@ -975,6 +975,7 @@ func TestDoParseDiff_FailOnChangeDirections(t *testing.T) {
 	isolateParseDiffEnv(t)
 	dataDir := os.Getenv("AGENTSVIEW_DATA_DIR")
 	require.NotEmpty(t, dataDir)
+	enableFixtureProvider(t, dataDir, "claude")
 	claudeDir := t.TempDir()
 	t.Setenv("CLAUDE_PROJECTS_DIR", claudeDir)
 
@@ -1107,6 +1108,7 @@ func TestDoParseDiff_UntouchedDriftStillFails(t *testing.T) {
 	isolateParseDiffEnv(t)
 	dataDir := t.TempDir()
 	t.Setenv("AGENTSVIEW_DATA_DIR", dataDir)
+	enableFixtureProvider(t, dataDir, "claude")
 	claudeDir := t.TempDir()
 	t.Setenv("CLAUDE_PROJECTS_DIR", claudeDir)
 

@@ -13,6 +13,7 @@ const mermaidMock = vi.hoisted(() => vi.fn(() => ({ renderNow: vi.fn(), disconne
 const forkMock = vi.hoisted(() => vi.fn());
 const pinMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
 const state = vi.hoisted(() => ({
+  machineLabels: {},
   sessions: [] as Session[],
   view: (row: Session) => row,
   activeSession: null as Session | null,

@@ -263,6 +263,7 @@ func TestServeRestartHandoffAppliesImagePolicy(t *testing.T) {
 	for _, mode := range []string{"foreground", "background"} {
 		t.Run(mode, func(t *testing.T) {
 			dir, dataDir := isolateServeTestHome(t)
+			enableFixtureProvider(t, dataDir, "codex")
 			dir, err := filepath.EvalSymlinks(dir)
 			require.NoError(t, err)
 			codexDir := filepath.Join(dir, "empty", string(parser.AgentCodex))

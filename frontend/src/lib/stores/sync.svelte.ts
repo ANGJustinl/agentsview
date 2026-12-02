@@ -253,7 +253,9 @@ class SyncStore {
 
   private pollOnce() {
     if (this.statusPoll) return;
-    this.statusPoll = this.loadStatus().finally(() => { this.statusPoll = null; });
+    this.statusPoll = this.loadStatus().finally(() => {
+      this.statusPoll = null;
+    });
   }
 
   stopPolling() {

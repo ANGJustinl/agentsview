@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.kenn.io/agentsview/internal/config"
 )
 
 // defaultArchiveQueryPolicy builds an archiveQueryPolicy seeded with the
@@ -45,6 +46,13 @@ func testDataDir(t *testing.T) string {
 	dir := t.TempDir()
 	t.Setenv("AGENTSVIEW_DATA_DIR", dir)
 	return dir
+}
+
+// CLI subprocesses load the personal provider selection from disk.
+func enableFixtureProvider(t *testing.T, dataDir, provider string) {
+	t.Helper()
+	cfg := config.Config{DataDir: dataDir}
+	require.NoError(t, cfg.SaveSettings(map[string]any{"personal_providers": []string{provider}}))
 }
 
 // captureOutput redirects an os.File-backed stream (os.Stdout or os.Stderr)

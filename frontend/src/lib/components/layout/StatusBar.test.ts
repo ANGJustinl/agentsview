@@ -7,6 +7,10 @@ import { sync } from "../../stores/sync.svelte.js";
 import { formatTimestamp } from "../../utils/format.js";
 import { ApiError, setServerUrl } from "../../api/runtime.js";
 
+vi.mock("../../personal/policy.svelte.js", () => ({
+  pagePolicy: { providers: ["codex-cloud"] },
+}));
+
 const { getCodexCloudStatus } = vi.hoisted(() => ({
   getCodexCloudStatus: vi.fn(),
 }));

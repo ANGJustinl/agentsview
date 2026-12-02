@@ -119,7 +119,7 @@ describe("AppHeader export actions", () => {
     ui.sidebarOpen = true;
     ui.followLatest = false;
     router.route = "sessions";
-    pagePolicy.pages = PERSONAL_PAGES.map(page=>page.id);
+    pagePolicy.pages = PERSONAL_PAGES.map((page) => page.id);
     setLocale("en");
   });
 

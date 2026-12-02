@@ -19,7 +19,13 @@ it("reuses A's verified window after B without fetching usage or timing", async 
       const session = path.split("/")[4]!;
       return {
         transcript_revision: "1",
-        messages: [{ ...transcriptMessage(0, "assistant", "verified " + session), id: session === "A" ? 101 : 102, session_id: session }],
+        messages: [
+          {
+            ...transcriptMessage(0, "assistant", "verified " + session),
+            id: session === "A" ? 101 : 102,
+            session_id: session,
+          },
+        ],
       };
     }
     return { transcript_revision: "1" };
@@ -370,29 +376,42 @@ it("fetches a transcript image only on click and restores its placeholder on ret
 });
 
 it("renders status-only records and loads the assistant's original image on demand", async () => {
-  const text = '<codex_internal_context source="user_goal">\nUser set goal status: "paused".\n</codex_internal_context>\n\n' +
+  const text =
+    '<codex_internal_context source="user_goal">\nUser set goal status: "paused".\n</codex_internal_context>\n\n' +
     '\\<codex_internal_context source="user_goal">\\\nUser set goal status: "active".\\\n\\</codex_internal_context>\nContinue here';
   const href = "/api/v1/sessions/B/messages/1/images/0";
-  serve([], () => [transcriptMessage(0, "user", text), transcriptMessage(1, "assistant", "[Map overview](" + href + ")")]);
+  serve([], () => [
+    transcriptMessage(0, "user", text),
+    transcriptMessage(1, "assistant", "[Map overview](" + href + ")"),
+  ]);
   const previousToken = api.getAuthToken();
   api.setAuthToken("reader-fixture");
-  const fetchImage = vi.fn()
+  const fetchImage = vi
+    .fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({ code: "device_not_enrolled" }, { status: 404 }))
     .mockResolvedValueOnce(Response.json({ code: "device_offline" }, { status: 503 }))
     .mockResolvedValueOnce(Response.json({ code: "image_not_found" }, { status: 404 }))
-    .mockResolvedValueOnce(new Response("pixels", {headers: {"Content-Type": "image/png"}}));
+    .mockResolvedValueOnce(new Response("pixels", { headers: { "Content-Type": "image/png" } }));
   vi.stubGlobal("fetch", fetchImage);
   const revoke = vi.fn();
-  vi.stubGlobal("URL", class extends URL {
-    static override createObjectURL = () => "blob:original-map";
-    static override revokeObjectURL = revoke;
-  });
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static override createObjectURL = () => "blob:original-map";
+      static override revokeObjectURL = revoke;
+    },
+  );
   router.navigate("desk", { session: "B" });
   const view = mount(DeskPage, { target: document.body });
-  const placeholder = () => document.querySelector<HTMLButtonElement>(".feed button[data-session-image]");
+  const placeholder = () =>
+    document.querySelector<HTMLButtonElement>(".feed button[data-session-image]");
   try {
-    await vi.waitFor(() => expect(placeholder()?.textContent).toContain("Load image · Map overview · m2"));
-    expect([...document.querySelectorAll(".feed .goal .status")].map(s => s.textContent)).toEqual(["Paused", "In progress"]);
+    await vi.waitFor(() =>
+      expect(placeholder()?.textContent).toContain("Load image · Map overview · m2"),
+    );
+    expect([...document.querySelectorAll(".feed .goal .status")].map((s) => s.textContent)).toEqual(
+      ["Paused", "In progress"],
+    );
     expect(document.querySelector(".feed")?.textContent).toContain("Continue here");
     expect(document.querySelector(".feed")?.textContent).not.toContain("codex_internal_context");
     expect(document.querySelector(".feed img")).toBeNull();
@@ -402,12 +421,16 @@ it("renders status-only records and loads the assistant's original image on dema
       await vi.waitFor(() => expect(placeholder()?.textContent).toContain(label));
     }
     placeholder()!.click();
-    await vi.waitFor(() => expect(document.querySelector('.feed img[alt="Map overview"]')?.getAttribute("src")).toBe("blob:original-map"));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.feed img[alt="Map overview"]')?.getAttribute("src")).toBe(
+        "blob:original-map",
+      ),
+    );
     expect(fetchImage).toHaveBeenCalledTimes(4);
     const [url, options] = fetchImage.mock.calls[0]!;
     expect(url).toBe(href);
-    expect(options.cache).toBe("no-store");
-    expect(options.headers.get("Authorization")).toBe("Bearer reader-fixture");
+    expect(options?.cache).toBe("no-store");
+    expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer reader-fixture");
     router.navigate("desk", { session: "A" });
     await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:original-map"));
     router.navigate("desk", { session: "B" });

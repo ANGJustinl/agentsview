@@ -438,6 +438,34 @@ func TestClaudeRecordedForkUpgradeLinksParentInPlace(t *testing.T) {
 }
 
 func TestScopedUpgradeWaitsForAuthoritativeFullPass(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		version, marker int
+	}{
+		{"full rebuild with marker", 133, 133},
+		{"unpromoted", db.CurrentDataVersion() - 1, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			database := dbtest.OpenTestDB(t)
+			path := database.Path()
+			require.NoError(t, database.Update(t.Context(), func(tx *sql.Tx) error {
+				if _, err := tx.ExecContext(t.Context(), fmt.Sprintf("PRAGMA user_version = %d", tc.version)); err != nil {
+					return err
+				}
+				if tc.marker > 0 {
+					_, err := tx.ExecContext(t.Context(), "INSERT INTO stats(key, value) VALUES ('scoped_upgrade_pending', ?)", tc.marker)
+					return err
+				}
+				return nil
+			}))
+			require.NoError(t, database.Close())
+			reader, err := db.OpenReadOnly(t.Context(), path)
+			require.NoError(t, err)
+			defer reader.Close()
+			assert.True(t, reader.NeedsResync())
+			assert.False(t, reader.ScopedUpgradeReadable())
+		})
+	}
 	version := db.CurrentDataVersion()
 	t.Cleanup(db.InstallDataVersionScopesForTest(
 		map[int][]parser.AgentType{version: {parser.AgentCodebuff}},
@@ -461,6 +489,7 @@ func TestScopedUpgradeWaitsForAuthoritativeFullPass(t *testing.T) {
 		reader, err := db.OpenReadOnly(t.Context(), path)
 		require.NoError(t, err)
 		defer func() { require.NoError(t, reader.Close()) }()
+		assert.Equal(t, startup, reader.ScopedUpgradeReadable())
 		return startup, reader.NeedsResync()
 	}
 	startup, coldRead := waiting()
@@ -2256,6 +2285,41 @@ func TestZCodeToolResultImageUpgradeReparsesAndIndexes(t *testing.T) {
 		`SELECT count(*) FROM image_text_occurrences WHERE session_id = ? AND image_hash = ?`, id, retained[0].SHA256,
 	).Scan(&occCount))
 	assert.Positive(t, occCount)
+}
+
+func TestPersonalAndUpstreamArchivesAdvanceToCombinedScope(t *testing.T) {
+	for _, from := range []int{198, 199} {
+		t.Run(fmt.Sprint(from), func(t *testing.T) {
+			ctx := t.Context()
+			database := dbtest.OpenTestDB(t)
+			// Codex covers launched runs, Antigravity covers tool output, and
+			// Gemini covers the personal image projection outside those groups.
+			for _, agent := range []string{"codex", "antigravity", "gemini", "aider"} {
+				require.NoError(t, database.UpsertSession(ctx, db.Session{ID: agent, Agent: agent, Project: "sample"}))
+				require.NoError(t, database.InsertMessages(ctx, []db.Message{{SessionID: agent, Role: "user", Content: agent}}))
+			}
+			require.NoError(t, database.Update(ctx, func(tx *sql.Tx) error {
+				_, err := tx.ExecContext(ctx, fmt.Sprintf("UPDATE sessions SET data_version=%d; PRAGMA user_version=%d", from, from))
+				return err
+			}))
+			path := database.Path()
+			require.NoError(t, database.Close())
+			database, err := db.OpenIsolated(ctx, path)
+			require.NoError(t, err)
+			t.Cleanup(func() { require.NoError(t, database.Close()) })
+			pending, err := database.ScopedUpgradePending(ctx)
+			require.NoError(t, err)
+			require.True(t, pending)
+			for _, agent := range []string{"codex", "antigravity", "gemini"} {
+				assert.Equal(t, from, database.GetSessionDataVersion(ctx, agent))
+				rows, err := database.GetAllMessages(ctx, agent)
+				require.NoError(t, err)
+				require.Len(t, rows, 1)
+				assert.Equal(t, agent, rows[0].Content)
+			}
+			assert.Equal(t, db.CurrentDataVersion(), database.GetSessionDataVersion(ctx, "aider"))
+		})
+	}
 }
 
 func TestRepositoryTouchUpgradeReparsesInPlace(t *testing.T) {

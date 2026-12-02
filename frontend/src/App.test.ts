@@ -25,11 +25,15 @@ import type { DbMessage as Message } from "./lib/api/generated/index.js";
 import { hasVisibleSegments } from "./lib/utils/content-parser.js";
 import { SessionsService } from "./lib/api/generated/index.js";
 import { dismissFlash } from "@kenn-io/kit-ui";
+vi.mock("./lib/personal/policy.svelte.js", () => ({
+  pagePolicy: { allows: () => true, providers: ["codex-cloud"], refresh: vi.fn() },
+}));
 vi.mock("./lib/feature-flags.js", () => ({
   PROJECT_MAPPING_WORKSPACE_ENABLED: true,
 }));
 // @ts-ignore
-import App, { findUserPromptOrdinal } from "./App.svelte";
+import App from "./App.svelte";
+import { findUserPromptOrdinal } from "./lib/utils/display-items.js";
 import { requestUrl } from "./lib/test-support/request-url.js";
 
 let component: ReturnType<typeof mount> | undefined;

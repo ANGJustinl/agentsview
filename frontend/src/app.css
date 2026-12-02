@@ -20,8 +20,12 @@
   cursor: pointer;
 }
 
-.asset-image-load:enabled:hover { background: var(--bg-surface-hover); }
-.asset-image-load:disabled { cursor: progress; }
+.asset-image-load:enabled:hover {
+  background: var(--bg-surface-hover);
+}
+.asset-image-load:disabled {
+  cursor: progress;
+}
 
 /* Keep fixed overlay shells in viewport coordinates; scale their contents
  * with the interface. kit-ui measures shell dimensions when positioning. */

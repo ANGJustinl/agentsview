@@ -167,6 +167,7 @@ func TestDoSyncWithoutTargetDoesNotCreateArtifactRepository(t *testing.T) {
 
 func TestDoSyncRunsArtifactExchangeAfterLocalSync(t *testing.T) {
 	env := newSyncCLIEnv(t)
+	enableFixtureProvider(t, env.DataDir, "claude")
 	t.Setenv("AGENTSVIEW_NO_DAEMON", "1")
 	isolateDirectCLISources(t)
 	sourceRoot := filepath.Join(t.TempDir(), "claude")

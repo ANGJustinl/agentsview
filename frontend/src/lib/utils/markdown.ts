@@ -12,7 +12,12 @@ import DOMPurify from "dompurify";
 import { LRUCache } from "./cache.js";
 import { escapeHtml as escapeHTML } from "@kenn-io/kit-ui";
 import { AssetsService, SessionsService } from "../api/generated/index.js";
-import { imageFailure, sessionImageCoordinates, sessionImageLabel, type ImageMessage } from "./session-images.js";
+import {
+  imageFailure,
+  sessionImageCoordinates,
+  sessionImageLabel,
+  type ImageMessage,
+} from "./session-images.js";
 import { m } from "../i18n/index.js";
 
 const KNOWN_HTML_TAGS = new Set([
@@ -247,7 +252,7 @@ function getUnknownXmlScanContext(
       source: src,
       results: new Map(),
       candidateResults: new Map(),
-      links: Object.assign(Object.create(null), links, documentLinks),
+      links: Object.assign(Object.create(null) as Links, links, documentLinks),
     };
     Object.defineProperty(tokenArray, UNKNOWN_XML_SCAN_CONTEXT, {
       configurable: true,
@@ -267,7 +272,7 @@ function collectReferenceLinks(src: string): Links {
   return tokens.links ?? (Object.create(null) as Links);
 }
 
-function createMarkdownScanner(links: Links = Object.create(null)): MarkdownScanner {
+function createMarkdownScanner(links: Links = Object.create(null) as Links): MarkdownScanner {
   const lexer = new Lexer({ gfm: true, breaks: true }) as unknown as {
     tokenizer: Tokenizer;
   };
@@ -727,7 +732,8 @@ function unknownXmlBlockExtension(): TokenizerAndRendererExtension {
       return { type: "unknownXmlBlock", raw, text: raw };
     },
     renderer(token) {
-      const text = escapeHTML(token.text.replace(/\n$/, "") + "\n");
+      // The tokenizer sets text to raw; raw is the typed field.
+      const text = escapeHTML(token.raw.replace(/\n$/, "") + "\n");
       return `<pre class="unknown-xml-block"><code>${text}</code></pre>\n`;
     },
   };
@@ -858,10 +864,12 @@ export function loadAssetImages(node: HTMLElement, input: string | ImageMessage 
     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
     const filename = button.dataset.assetImage;
     const name = button.dataset.assetName;
-    const source = typeof input !== "string" && button.dataset.sessionImage
-      ? sessionImageCoordinates(button.dataset.sessionImage, input)
-      : null;
-    if (!name || (!source && (!filename || !/^[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(filename)))) return;
+    const source =
+      typeof input !== "string" && button.dataset.sessionImage
+        ? sessionImageCoordinates(button.dataset.sessionImage, input)
+        : null;
+    if (!name || (!source && (!filename || !/^[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(filename))))
+      return;
 
     const { signal } = requests;
     button.disabled = true;
@@ -908,11 +916,14 @@ export function loadAssetImages(node: HTMLElement, input: string | ImageMessage 
         image.dataset.agentsviewAsset = reference;
 
         try {
-          const response = await AssetsService.getApiV1AssetsByFilename({
-            filename: reference.startsWith("asset://")
-              ? reference.slice("asset://".length)
-              : reference,
-          }, { signal });
+          const response = await AssetsService.getApiV1AssetsByFilename(
+            {
+              filename: reference.startsWith("asset://")
+                ? reference.slice("asset://".length)
+                : reference,
+            },
+            { signal },
+          );
           const blobURL = URL.createObjectURL(await response.blob());
           if (signal.aborted || !node.contains(image)) {
             URL.revokeObjectURL(blobURL);
@@ -929,7 +940,9 @@ export function loadAssetImages(node: HTMLElement, input: string | ImageMessage 
 
   // Svelte may update {@html} in the same turn as the action parameter.
   function refresh() {
-    queueMicrotask(() => { if (!destroyed) void load(); });
+    queueMicrotask(() => {
+      if (!destroyed) void load();
+    });
   }
   function release() {
     requests.abort();
@@ -945,15 +958,21 @@ export function loadAssetImages(node: HTMLElement, input: string | ImageMessage 
 
   return {
     update(next: string | ImageMessage) {
-      const same = typeof input !== "string" && typeof next !== "string" &&
-        input.sessionId === next.sessionId && input.ordinal === next.ordinal && input.content === next.content;
+      const same =
+        typeof input !== "string" &&
+        typeof next !== "string" &&
+        input.sessionId === next.sessionId &&
+        input.ordinal === next.ordinal &&
+        input.content === next.content;
       if (!same && input !== next) {
         release();
         requests = new AbortController();
       }
       input = next;
       if (typeof next !== "string") {
-        for (const button of node.querySelectorAll<HTMLButtonElement>("button[data-session-image]")) {
+        for (const button of node.querySelectorAll<HTMLButtonElement>(
+          "button[data-session-image]",
+        )) {
           if (!button.disabled && !button.hidden && !button.dataset.imageFailed) {
             button.textContent = sessionImageLabel(button.dataset.assetName!, next.device);
           }
