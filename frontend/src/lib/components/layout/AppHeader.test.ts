@@ -25,6 +25,8 @@ vi.mock("../../utils/clipboard.js", () => ({
 import { sessions } from "../../stores/sessions.svelte.js";
 import { sync } from "../../stores/sync.svelte.js";
 import { settings } from "../../stores/settings.svelte.js";
+import { PERSONAL_PAGES } from "../../personal/pages.js";
+import { pagePolicy } from "../../personal/policy.svelte.js";
 import { ui } from "../../stores/ui.svelte.js";
 import { router } from "../../stores/router.svelte.js";
 import { browserSync } from "../../stores/browserSync.svelte.js";
@@ -117,6 +119,7 @@ describe("AppHeader export actions", () => {
     ui.sidebarOpen = true;
     ui.followLatest = false;
     router.route = "sessions";
+    pagePolicy.pages = PERSONAL_PAGES.map(page=>page.id);
     setLocale("en");
   });
 
@@ -351,6 +354,7 @@ describe("AppHeader export actions", () => {
       nav!.querySelectorAll<HTMLElement>(".kit-top-bar__probe .kit-top-bar__tab"),
     ).map((b) => b.textContent?.trim());
     for (const expected of [
+      "Personal sessions",
       "Sessions",
       "Usage",
       "Activity",

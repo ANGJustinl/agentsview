@@ -38,6 +38,10 @@ func storedFields(v reflect.Value, root string) any {
 		fields := make(map[string]any)
 		for i := range v.NumField() {
 			field := v.Type().Field(i)
+			// The messages HTTP handler adds the link after reading archive rows.
+			if v.Type() == reflect.TypeFor[db.ToolCall]() && field.Name == "SourceImageURL" {
+				continue
+			}
 			// ContentText is on the carrier that pairs a result with its call and is never stored.
 			if !field.IsExported() || field.Name == "FileMtime" || field.Name == "FileInode" || field.Name == "FileDevice" || field.Name == "FileHash" || field.Name == "RecordedProject" || field.Name == "ContentText" {
 				continue

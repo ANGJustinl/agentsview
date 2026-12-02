@@ -374,6 +374,65 @@ func (e *Engine) appendWaitingCodexForkPaths(ctx context.Context, paths []string
 	if e.pathRewriter != nil || len(paths) == 0 {
 		return paths
 	}
+	return e.waitingCodexForkPaths(ctx, paths, func(path string) (string, bool) { return path, true })
+}
+
+// PlanFleetChangedPaths wakes forks only from the device mirror being imported.
+// A native Codex thread ID may be present on more than one device.
+func (e *Engine) PlanFleetChangedPaths(ctx context.Context, paths []string, mirror string) (ChangedPathPlan, error) {
+	paths = e.waitingCodexForkPaths(ctx, paths, func(stored string) (string, bool) {
+		path := stored
+		if e.storedPathResolver != nil {
+			var ok bool
+			path, ok = e.storedPathResolver(stored)
+			if !ok {
+				return "", false
+			}
+		}
+		return path, pathWithinRoot(path, mirror)
+	})
+	return e.PlanChangedPathsContext(ctx, paths)
+}
+
+// fleetAwaitingCodexParents identifies deferred work with a persisted, readable
+// fallback and a tracked missing parent. Other deferrals still need retry.
+func (e *Engine) fleetAwaitingCodexParents(ctx context.Context, stats SyncStats) bool {
+	if stats.Aborted || stats.Failed != 0 || stats.Deferred == 0 ||
+		stats.deferredRetryOverflow || len(stats.deferredRetryPaths) == 0 {
+		return false
+	}
+	var persisted map[string]bool
+	for _, path := range stats.deferredRetryPaths {
+		if e.unresolvedCodexForks.hasSettledPath(path) {
+			continue
+		}
+		// A mapped legacy inbox disables the local stat cache. Its saved
+		// fork state is the evidence used to wake the child on parent arrival.
+		if e.pathRewriter == nil || e.storedPathResolver == nil {
+			return false
+		}
+		if persisted == nil {
+			sources, err := e.db.ListUnresolvedCodexForkSources(ctx)
+			if err != nil {
+				return false
+			}
+			persisted = make(map[string]bool)
+			for _, source := range sources {
+				if source.Agent == string(parser.AgentCodex) {
+					persisted[filepath.Clean(source.FilePath)] = true
+				}
+			}
+		}
+		stored := e.effectiveSourcePath(path)
+		resolved, ok := e.storedPathResolver(stored)
+		if !ok || filepath.Clean(resolved) != filepath.Clean(path) || !persisted[filepath.Clean(stored)] {
+			return false
+		}
+	}
+	return true
+}
+
+func (e *Engine) waitingCodexForkPaths(ctx context.Context, paths []string, resolve func(string) (string, bool)) []string {
 	var extra []string
 	seenParent := make(map[string]struct{})
 	for _, p := range paths {
@@ -395,8 +454,11 @@ func (e *Engine) appendWaitingCodexForkPaths(ctx context.Context, paths []string
 		}
 		seenParent[key] = struct{}{}
 		for _, waiter := range waiters {
+			childPath, ok := resolve(waiter.path)
+			if !ok {
+				continue
+			}
 			e.unresolvedCodexForks.invalidate(waiter)
-			childPath := waiter.path
 			if slices.Contains(paths, childPath) || slices.Contains(extra, childPath) {
 				continue
 			}

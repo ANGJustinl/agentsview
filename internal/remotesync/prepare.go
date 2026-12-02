@@ -466,10 +466,37 @@ func (hs RemoteSync) prepare(
 	}
 	hs.reportProgressResolvingTargets()
 	targetsStarted := time.Now()
+	if hs.EnabledProviders != nil && len(hs.EnabledProviders) == 0 {
+		return nil, errors.New("remote providers disabled")
+	}
 	targets, err := hs.Source.Targets(ctx)
 	logRemotePhase(hs.Host, "targets", targetsStarted)
 	if err != nil {
 		return nil, err
+	}
+	if hs.EnabledProviders != nil {
+		for provider := range targets.Dirs {
+			if !slices.Contains(hs.EnabledProviders, string(provider)) {
+				delete(targets.Dirs, provider)
+			}
+		}
+		for provider := range targets.Files {
+			if !slices.Contains(hs.EnabledProviders, string(provider)) {
+				delete(targets.Files, provider)
+			}
+		}
+		for provider := range targets.ProviderExtraFiles {
+			if !slices.Contains(hs.EnabledProviders, string(provider)) {
+				delete(targets.ProviderExtraFiles, provider)
+			}
+		}
+		targets.ExtraFiles = nil
+		if !slices.Contains(hs.EnabledProviders, "codex") {
+			targets.CodexIndexFiles = nil
+		}
+		if targets.IsEmpty() {
+			return nil, errors.New("no enabled remote providers")
+		}
 	}
 	if err := validateTargetSetPaths(targets); err != nil {
 		return nil, err

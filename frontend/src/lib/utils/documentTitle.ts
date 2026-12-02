@@ -21,6 +21,7 @@ export function documentTitle({
     label = `${m.activity_session()} (${hash.toString(16).padStart(8, "0")})`;
   } else {
     const labels: Record<Route, () => string> = {
+      desk: m.nav_personal_desk,
       sessions: m.nav_sessions,
       usage: m.nav_usage,
       "token-usage": m.nav_usage,

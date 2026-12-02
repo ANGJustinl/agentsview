@@ -95,6 +95,7 @@ func ParseProfile(name string) (Profile, error) {
 // tests can control the self-reference exclusion window (defaults to
 // time.Now).
 type ServeOptions struct {
+	PageEnabled        func(string) bool
 	CallLogDir         string
 	DiscoveryDirectory string
 	BackendURL         string
@@ -144,6 +145,26 @@ func newServer(opts ServeOptions) *mcp.Server {
 		return func(ctx context.Context, method string, request mcp.Request) (mcp.Result, error) {
 			if method != "tools/call" {
 				return next(ctx, method, request)
+			}
+			if call, ok := request.(*mcp.CallToolRequest); ok && opts.PageEnabled != nil {
+				page := ""
+				switch call.Params.Name {
+				case ToolGetUsageSummary, ToolCompareUsage:
+					page = "usage"
+				case ToolGetActivityReport:
+					page = "activity"
+				case ToolGetQualitySignals:
+					page = "quality"
+				case ToolListFrictionPatterns, ToolGetFrictionDigest:
+					page = "friction"
+				case ToolListRecall, ToolQueryRecall:
+					page = "recall"
+				case ToolGetRecentEdits:
+					page = "recent-edits"
+				}
+				if page != "" && !opts.PageEnabled(page) {
+					return nil, errors.New("feature disabled by instance policy")
+				}
 			}
 			ctx, stale := apiclient.TrackArchiveFreshness(ctx, nil)
 			start := time.Now()

@@ -27,7 +27,8 @@ type RemoteSyncLifecycle struct {
 }
 
 type RemoteSync struct {
-	Host string
+	EnabledProviders []string
+	Host             string
 	// Source fetches the remote half of the sync. Required.
 	Source                  Source
 	Full                    bool
@@ -85,6 +86,9 @@ func (e *PreparedCleanupError) RetryCleanup() error {
 }
 
 func (hs RemoteSync) Run(ctx context.Context) (stats SyncStats, err error) {
+	if hs.EnabledProviders != nil && len(hs.EnabledProviders) == 0 {
+		return SyncStats{}, nil
+	}
 	prepare := hs.Prepare
 	if hs.runPrepare != nil {
 		prepare = hs.runPrepare

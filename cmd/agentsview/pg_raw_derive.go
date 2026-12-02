@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log"
@@ -16,6 +17,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.kenn.io/agentsview/internal/config"
 	"go.kenn.io/agentsview/internal/db"
+	"go.kenn.io/agentsview/internal/fleet"
 	"go.kenn.io/agentsview/internal/friction"
 	"go.kenn.io/agentsview/internal/ingest"
 	"go.kenn.io/agentsview/internal/poller"
@@ -119,6 +121,7 @@ func prepareHostedPGServe(ctx context.Context, app config.Config, pg config.PGCo
 	var pricingRuntime *poller.Scheduler
 	var closeUploads func() error
 	var listener net.Listener
+	var fleetControl *sql.DB
 	custody := &pgRawSyncCustody{dataDir: app.DataDir, tenant: pg.RawTenant, limits: rawsync.DefaultManifestLimits(), version: rawProcessingVersion()}
 	var once sync.Once
 	cleanup := func() {
@@ -147,6 +150,11 @@ func prepareHostedPGServe(ctx context.Context, app config.Config, pg config.PGCo
 			}
 			if err := custody.Close(); err != nil {
 				log.Print("hosted raw custody cleanup failed")
+			}
+			if fleetControl != nil {
+				if err := fleetControl.Close(); err != nil {
+					log.Print("hosted Fleet control database cleanup failed")
+				}
 			}
 			if err := store.Close(); err != nil {
 				log.Print("hosted raw database cleanup failed")
@@ -240,6 +248,19 @@ func prepareHostedPGServe(ctx context.Context, app config.Config, pg config.PGCo
 	}
 	closeUploads = closeUploadStore
 	opts := []server.Option{server.WithVersion(server.VersionInfo{Version: version, Commit: commit, BuildDate: buildDate, ReadOnly: true, InsightGenerationAvailable: store.InsightGenerationAvailable()}), server.WithDataDir(app.DataDir), server.WithBaseContext(ctx), server.WithPprof(pprof), server.WithRawSyncServices(auth, custody), server.WithRawSyncStatus(metadata), server.WithRawSyncJobHealth(metadata), server.WithRawSyncTenant(pg.RawTenant), uploadOption, pgKataConn(app)}
+	if os.Getenv("AGENTSVIEW_PERSONAL_HOSTED_FLEET") == "1" {
+		fleetControl, err = postgres.OpenPersonalFleetControl(ctx, pg.URL, os.Getenv("AGENTSVIEW_PERSONAL_FLEET_DATABASE_URL"), pg.AllowInsecure)
+		if err != nil {
+			return fail(fmt.Errorf("open hosted Fleet control connection: %w", err))
+		}
+		fleetStore := func(request context.Context) fleet.Store {
+			return postgres.PersonalFleet(request, database, fleetControl, pg.RawTenant, app.DataDir)
+		}
+		if _, err := fleetStore(ctx).Snapshot(); err != nil {
+			return fail(fmt.Errorf("open hosted Fleet control store: %w", err))
+		}
+		opts = append(opts, server.WithHostedFleet(fleetStore))
+	}
 	if basePath != "" {
 		opts = append(opts, server.WithBasePath(basePath))
 	}
@@ -287,6 +308,11 @@ func newPGHostedProvisionCommand() *cobra.Command {
 		defer database.Close()
 		if err = postgres.EnsureHostedTenant(cmd.Context(), database, pg.Schema, pg.RawTenant); err != nil {
 			return fmt.Errorf("hosted provisioning failed: %w", err)
+		}
+		if os.Getenv("AGENTSVIEW_PERSONAL_HOSTED_FLEET") == "1" {
+			if err := postgres.ProvisionPersonalFleet(cmd.Context(), database); err != nil {
+				return fmt.Errorf("provision hosted Fleet control store: %w", err)
+			}
 		}
 		if cfg.Vector.Enabled && !cfg.ArchiveContent.UsageOnly() {
 			gen := vectorGeneration(cfg.Vector.Embeddings)

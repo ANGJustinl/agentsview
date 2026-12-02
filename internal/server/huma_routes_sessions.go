@@ -39,6 +39,7 @@ func (s *Server) registerSessionRoutes() {
 	s.get(group, "/session-ids/resolve", "Resolve session IDs", s.humaResolveSessionIDs)
 	s.get(group, "/sessions/{id}", "Get session", s.humaGetSession)
 	s.get(group, "/sessions/{id}/messages", "List session messages", s.humaGetMessages)
+	s.raw(group, http.MethodGet, "/sessions/{id}/messages/{ordinal}/images/{index}", "Read an original image referenced by a session message", "application/octet-stream", s.humaMessageImage)
 	s.get(group, "/sessions/{id}/commits", "List session commits", s.humaSessionCommits)
 	s.get(group, "/sessions/{id}/file-references", "Find session images in Docbank", s.humaFileReferences)
 	s.get(group, "/sessions/{id}/tool-calls", "List session tool calls", s.humaToolCalls)
@@ -437,6 +438,9 @@ func (s *Server) humaGetMessages(
 			errors.Is(err, service.ErrBeforeAfterRequireAround) {
 			return nil, apiError(http.StatusBadRequest, err.Error())
 		}
+		return nil, serverError(err)
+	}
+	if err := s.renderMessageImageLinks(ctx, in.ID, list.Messages); err != nil {
 		return nil, serverError(err)
 	}
 	return &jsonOutput[*service.MessageList]{Body: list}, nil

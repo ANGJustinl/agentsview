@@ -98,7 +98,7 @@ export function triggerResync(onProgress?: (p: SyncProgress) => void): SyncHandl
 
 /** Event payload for /api/v1/events data_changed frames. */
 export interface DataChangedEvent {
-  scope: "messages" | "sessions" | "sync";
+  scope: "messages" | "sessions" | "sync" | "personal_settings";
 }
 
 export interface LiveSource extends EventTarget {
@@ -219,7 +219,12 @@ export function watchEvents(
     } catch {
       /* refresh all */
     }
-    onEvent({ scope: scope === "messages" || scope === "sessions" ? scope : "sync" });
+    onEvent({
+      scope:
+        scope === "messages" || scope === "sessions" || scope === "personal_settings"
+          ? scope
+          : "sync",
+    });
   });
   source.addEventListener("permanent_failure", () => opts.onPermanentFailure?.());
   return source;

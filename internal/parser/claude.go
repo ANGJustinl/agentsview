@@ -1578,7 +1578,7 @@ func extractMessagesFrom(
 		}
 
 		content := gjson.Get(e.line, "message.content")
-		text, thinkingText, dialogueText, hasThinking, hasToolUse, tcs, trs := extractTextContent(ctx, content, e.outputs.toolResult)
+		text, thinkingText, dialogueText, hasThinking, hasToolUse, tcs, trs := extractTextContent(ctx, content, e.outputs.toolResult, e.entryType == "user")
 		originalContent := text
 
 		// Convert command/skill invocation XML into readable
@@ -1587,7 +1587,7 @@ func extractMessagesFrom(
 		// normalized, skip it to avoid raw XML in transcripts.
 		if e.entryType == "user" {
 			var skip bool
-			text, skip = preprocessClaudeUserText(text)
+			text, skip = formatClaudeUserContent(text)
 			if skip {
 				continue
 			}
@@ -2997,7 +2997,7 @@ func extractMessagesContext(
 		}
 
 		content := gjson.Get(e.line, "message.content")
-		text, thinkingText, dialogueText, hasThinking, hasToolUse, tcs, trs := extractTextContent(ctx, content, e.outputs.toolResult)
+		text, thinkingText, dialogueText, hasThinking, hasToolUse, tcs, trs := extractTextContent(ctx, content, e.outputs.toolResult, e.entryType == "user")
 		originalContent := text
 
 		// Convert command/skill invocation XML into readable
@@ -3006,7 +3006,7 @@ func extractMessagesContext(
 		// normalized, skip it to avoid raw XML in transcripts.
 		if e.entryType == "user" {
 			var skip bool
-			text, skip = preprocessClaudeUserText(text)
+			text, skip = formatClaudeUserContent(text)
 			if skip {
 				continue
 			}
@@ -3408,10 +3408,19 @@ func extractCommandText(content string) (string, bool) {
 }
 
 func preprocessClaudeUserText(content string) (string, bool) {
+	return preprocessClaudeUserTextWithAttachments(content, func(request string) string {
+		return claudeInlineImageTagRe.ReplaceAllString(request, "$1")
+	})
+}
+
+func preprocessClaudeUserTextWithAttachments(content string, formatRequest func(string) string) (string, bool) {
 	trimmed := trimClaudeSystemMessagePrefix(content)
 	remainder, stripped := stripLeadingClaudeSystemReminderBlocks(trimmed)
 	if stripped && remainder != "" {
 		trimmed = remainder
+	}
+	if request, ok := stripClaudeAttachmentEnvelope(trimmed); ok {
+		return strings.TrimSpace(formatRequest(request)), false
 	}
 	if cmdText, ok := extractCommandText(trimmed); ok {
 		return cmdText, false

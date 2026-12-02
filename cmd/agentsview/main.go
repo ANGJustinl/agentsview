@@ -386,7 +386,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 
 	var ingestion *daemonIngestion
 	var frictionReviews *frictionReviewer
-	if cfg.Friction.Enabled {
+	if cfg.Friction.Enabled && cfg.PageEnabled("friction") {
 		frictionReviews = newFrictionReviewer()
 		emitter = notifyTeeEmitter{primary: emitter, notify: frictionReviews.Notify}
 	}
@@ -412,7 +412,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 			Machine:                 cfg.InstallationID,
 			BlockedResultCategories: cfg.ResultContentBlockedCategories,
 			ArchiveContent:          cfg.ArchiveContent,
-			FrictionEnabled:         cfg.Friction.Enabled,
+			FrictionEnabled:         cfg.Friction.Enabled && cfg.PageEnabled("friction"),
 			Emitter:                 emitter,
 			DeferStartupMaintenance: deferStartupMaintenance(
 				skipInitialSync || startupRebuild, workerSyncDone || workerAfterListen,
@@ -618,7 +618,10 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 	codexCloudSync := newCodexCloudSyncer(cfg, config.LoadReadOnly, codexCloudStatus)
 	codexCloudTrigger := &codexCloudTrigger{}
 	codexCloudMonitor := newCodexCloudMonitor(codexCloudSync, codexCloudTrigger, idleTracker)
-	jobs := []poller.Job{pricingRefreshJob(database, engine), codexCloudSyncJob(codexCloudSync, idleTracker), codexCloudLiveJob(codexCloudMonitor, idleTracker)}
+	jobs := []poller.Job{pricingRefreshJob(database, engine)}
+	if !cfg.AgentDisabled(parser.AgentType("codex-cloud")) {
+		jobs = append(jobs, codexCloudSyncJob(codexCloudSync, idleTracker), codexCloudLiveJob(codexCloudMonitor, idleTracker))
+	}
 	if job := branchPushLinksJob(cfg, database, idleTracker); job != nil {
 		jobs = append(jobs, *job)
 	}
@@ -858,7 +861,7 @@ func runServe(ctx context.Context, cfg config.Config, opts serveOptions, restart
 		idleTracker.Touch()
 		go idleTracker.Run(ctx)
 	}
-	startDaemonUsageCacheBackfill(ctx, database, idleTracker)
+	startConfiguredUsageBackfill(ctx, cfg, database, idleTracker)
 	repairDone := make(chan struct{})
 	go func() {
 		defer close(repairDone)
@@ -982,6 +985,12 @@ type usageCacheBackfiller interface {
 	WaitUsageCacheBackfill(context.Context) error
 	SetUsageCacheBackfillStarted(func())
 	SetUsageCacheNotificationWork(func() (func(), bool))
+}
+
+func startConfiguredUsageBackfill(ctx context.Context, cfg config.Config, backfiller usageCacheBackfiller, tracker *server.IdleTracker) {
+	if cfg.PageEnabled("usage") || cfg.PageEnabled("activity") {
+		startDaemonUsageCacheBackfill(ctx, backfiller, tracker)
+	}
 }
 
 func startDaemonUsageCacheBackfill(
@@ -3528,7 +3537,9 @@ func startPeriodicSync(
 		}
 		recomputePendingSessions(ctx, engine, database)
 		engine.ReconcileCommitTrailers(ctx)
-		recomputeStaleFriction(ctx, engine)
+		if current.PageEnabled("friction") {
+			recomputeStaleFriction(ctx, engine)
+		}
 	}
 	ingestion.setScheduled(runScheduled)
 

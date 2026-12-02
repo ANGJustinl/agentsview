@@ -30,6 +30,7 @@ import (
 	"go.kenn.io/agentsview/internal/codexcloud"
 	"go.kenn.io/agentsview/internal/config"
 	"go.kenn.io/agentsview/internal/db"
+	"go.kenn.io/agentsview/internal/fleet"
 	"go.kenn.io/agentsview/internal/friction/filing"
 	"go.kenn.io/agentsview/internal/friction/review"
 	"go.kenn.io/agentsview/internal/insight"
@@ -77,7 +78,7 @@ type VersionInfo struct {
 // Bump it when a client-visible contract cannot be decoded safely by an older
 // CLI or daemon.
 const (
-	APIVersion = 35
+	APIVersion = 36
 	// SyncPendingAPIVersion reports catch-up in sync status.
 	SyncPendingAPIVersion = 15
 	// UsageWaitAPIVersion supports bounded usage waits and safe refresh retries.
@@ -115,6 +116,7 @@ const (
 
 // Server is the HTTP server that serves the SPA and REST API.
 type Server struct {
+	frictionWork         map[chan struct{}]frictionTask
 	instanceID           uuid.UUID
 	modelGroups          service.ModelGroups
 	mu                   gosync.RWMutex
@@ -131,6 +133,10 @@ type Server struct {
 	db                    db.Store
 	activityReports       *activityReportCache
 	assetCache            *assetCache
+	imageRelay            fleetImageRelay
+	fleetImportWake       chan struct{}
+	hostedFleet           func(context.Context) fleet.Store
+	fleetImportActive     *activeFleetImport // guarded by settingsApplyMu
 	activityReportFlights *kept.Flights[activity.CandidateArtifacts]
 	engine                *sync.Engine
 	onDemandEngine        *sync.Engine
@@ -860,6 +866,7 @@ func (s *Server) routes() {
 	configureHuma()
 	s.api = humago.New(s.mux, s.humaConfig())
 	s.registerTypedAPIRoutes()
+	s.registerPersonalRoutes()
 	s.registerMemoryRefreshRoute()
 	s.registerTelemetryCaptureRoute()
 
@@ -1009,7 +1016,7 @@ func (s *Server) Handler() http.Handler {
 				s.protectedPath,
 				corsMiddleware(
 					allowedOrigins, bindAll, s.cfg.Port, bindAllIPs,
-					gzipMiddleware(logMiddleware(s.archiveStaleMiddleware(s.mux))),
+					gzipMiddleware(logMiddleware(s.personalGate(s.archiveStaleMiddleware(s.mux)))),
 				),
 			),
 		),
@@ -1044,7 +1051,7 @@ func (s *Server) Handler() http.Handler {
 // Archive probes report readiness rather than archive results.
 func archiveFreshnessProbe(path string) bool {
 	switch path {
-	case "/api/ping", "/api/v1/version", "/api/v1/sync/status":
+	case "/api/ping", "/api/v1/version", "/api/v1/sync/status", "/api/v1/personal/settings", "/api/v1/fleet/devices", "/api/v1/fleet/batches", "/api/v1/fleet/report-requests", fleetCheckin, fleet.CollectionPath, fleet.RepullStatusPath, fleetRepullArchivePath, fleetRepullPromotePath:
 		return true
 	}
 	return false
@@ -1055,7 +1062,7 @@ func archiveFreshnessProbe(path string) bool {
 // to another machine; syncing them into this archive first helps nobody.
 func archiveFreshnessExempt(r *http.Request) bool {
 	path := r.URL.Path
-	if strings.HasPrefix(path, "/api/v1/remote-sync/") {
+	if strings.HasPrefix(path, "/api/v1/remote-sync/") || strings.HasPrefix(path, "/api/v1/fleet/devices/") {
 		return true
 	}
 	return r.Method == http.MethodPost &&
@@ -1066,7 +1073,7 @@ func archiveFreshnessExempt(r *http.Request) bool {
 func (s *Server) archiveStaleMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
-			probe := archiveFreshnessProbe(r.URL.Path)
+			probe := archiveFreshnessProbe(r.URL.Path) || isFleetImageRequest(r)
 			pending := false
 			scopedPending := false
 			if !probe {
@@ -1560,6 +1567,22 @@ func (s *Server) Serve(ln net.Listener) error {
 	s.mu.Lock()
 	s.httpSrv = srv
 	s.mu.Unlock()
+	if local, ok := s.db.(*db.DB); ok && !local.ReadOnly() && s.fleetImportWake != nil {
+		base := s.baseCtx
+		if base == nil {
+			base = context.Background()
+		}
+		queueCtx, stop := context.WithCancel(base)
+		queueDone := make(chan struct{})
+		go func() {
+			defer close(queueDone)
+			s.runFleetImports(queueCtx, local)
+		}()
+		defer func() {
+			stop()
+			<-queueDone
+		}()
+	}
 	if cache := s.activityReports; cache != nil {
 		cacheCtx := context.Background()
 		if s.baseCtx != nil {
@@ -1593,6 +1616,7 @@ func (s *Server) Serve(ln net.Listener) error {
 // drain, then closes its on-demand engine so pending signal recomputes flush
 // while the DB is still open. Injected managers and engines keep their owner.
 func (s *Server) Shutdown(ctx context.Context) error {
+	s.imageRelay.close()
 	s.mu.RLock()
 	srv := s.httpSrv
 	ingress := s.restrictedListener

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { PERSONAL_PAGES } from "../../personal/pages.js";
+  import { pagePolicy } from "../../personal/policy.svelte.js";
   import { m } from "../../i18n/index.js";
   import {
     FitStages,
@@ -60,18 +62,11 @@
 
   const frictionNavVisible = $derived(sync.serverVersion?.friction_readable === true);
 
-  const tabs: TopBarTab[] = $derived([
-    { id: "sessions", label: m.nav_sessions() },
-    { id: "usage", label: m.nav_usage() },
-    { id: "activity", label: m.nav_activity() },
-    { id: "recall", label: m.nav_recall() },
-    { id: "pinned", label: m.nav_pinned() },
-    { id: "quality", label: m.nav_quality() },
-    ...(frictionNavVisible ? [{ id: "friction", label: m.nav_friction() }] : []),
-    { id: "trash", label: m.nav_trash() },
-    { id: "recent-edits", label: m.nav_recent_edits() },
-    { id: "data", label: m.nav_data() },
-  ]);
+  const tabs: TopBarTab[] = $derived(
+    PERSONAL_PAGES.filter((page) => pagePolicy.allows(page.id) &&
+      (page.id !== "friction" || frictionNavVisible))
+      .map((page) => ({ id: page.id, label: page.label })),
+  );
 
   // Only a rendered tab can be current: Friction is a route even while its
   // tab is hidden, and then no tab is current.

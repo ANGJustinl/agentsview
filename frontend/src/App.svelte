@@ -50,6 +50,9 @@
 <script lang="ts">
   import { FlashBanner, overlayScrollbars, showFlash } from "@kenn-io/kit-ui";
   import { onMount, untrack } from "svelte";
+  import DeskPage from "./lib/components/personal/DeskPage.svelte";
+  import { events } from "./lib/stores/events.svelte.js";
+  import { pagePolicy } from "./lib/personal/policy.svelte.js";
   import AppHeader from "./lib/components/layout/AppHeader.svelte";
   import ThreeColumnLayout from "./lib/components/layout/ThreeColumnLayout.svelte";
   import SessionBreadcrumb from "./lib/components/layout/SessionBreadcrumb.svelte";
@@ -153,6 +156,7 @@
   let lastMessageLoadLiveAllowed: boolean | null = null;
   $effect(() => {
     const route = router.route;
+    const allowed = pagePolicy.allows(route);
     const id = sessions.activeSessionId;
     const liveAllowed = remoteLiveAllowed;
     const loadVersion = sessions.activeSessionLoadVersion;
@@ -164,7 +168,7 @@
       lastMessageLoadRoute = route;
       lastMessageLoadVersion = loadVersion;
       lastMessageLoadLiveAllowed = liveAllowed;
-      if (route !== "sessions") {
+      if (route !== "sessions" || !allowed) {
         sessions.cancelRouteReads();
         messages.cancelInFlight();
         sessionActivity.cancelInFlight();
@@ -456,6 +460,7 @@
   // Only track route and params — NOT sessionId.
   $effect.pre(() => {
     const route = router.route;
+    if (!pagePolicy.allows(route) || route === "desk") return;
     const params = router.params;
     const hasSessionFilterParams =
       route === "sessions" && hasFilterParams(params);
@@ -600,6 +605,7 @@
   // effect tracks, so this cannot loop.
   let lastRoutedSessionId: string | null = null;
   $effect(() => {
+    if (!pagePolicy.allows("sessions")) return;
     const sid = router.sessionId;
     const hydrated = sessions.activeSession !== undefined;
     untrack(() => {
@@ -841,6 +847,15 @@
   onMount(() => {
     globalAuthToken = getAuthToken();
     settings.load();
+    const refreshPolicy = () => { if (!document.hidden) void pagePolicy.refresh(); };
+    const resetPolicy = () => { void pagePolicy.refresh(true); };
+    resetPolicy();
+    const unwatchPolicy = events.subscribe(event=>{
+      if(event.scope==="personal_settings") refreshPolicy();
+    });
+    window.addEventListener("agentsview:personal-settings-changed", refreshPolicy);
+    window.addEventListener("agentsview:server-url-change", resetPolicy);
+    document.addEventListener("visibilitychange", refreshPolicy);
     starred.load();
     sync.loadStatus();
     sync.loadStats();
@@ -858,6 +873,10 @@
       navigateUserPrompt,
     });
     return () => {
+      window.removeEventListener("agentsview:personal-settings-changed", refreshPolicy);
+      unwatchPolicy();
+      window.removeEventListener("agentsview:server-url-change", resetPolicy);
+      document.removeEventListener("visibilitychange", refreshPolicy);
       healthCleanup();
       cleanup();
       window.removeEventListener("show-about", showAbout);
@@ -899,6 +918,7 @@
           setAuthToken("");
           setServerUrl("");
           settings.needsAuth = false;
+          void pagePolicy.refresh(true);
           settings.load();
         }}
       >
@@ -912,7 +932,18 @@
 
 <FlashBanner toneLabels={{ danger: m.settings_save_error_label() }} />
 
-{#if router.route === "usage" || router.route === "token-usage" || router.route === "activity" || router.route === "recall" || router.route === "quality" || router.route === "friction" || router.route === "pinned" || router.route === "trash" || router.route === "recent-edits"}
+{#if !pagePolicy.allows(router.route)}
+  <main class="page-scroll" aria-live="polite">
+    {#if pagePolicy.error}
+      <button class="btn" onclick={() => pagePolicy.refresh()}>{m.personal_retry_policy()}</button>
+    {:else if pagePolicy.pages !== null}
+      <p>{m.personal_disabled_page()}</p>
+      <button class="btn" onclick={() => router.navigate("settings")}>{m.settings_title()}</button>
+    {/if}
+  </main>
+{:else if router.route === "desk"}
+  <DeskPage />
+{:else if router.route === "usage" || router.route === "token-usage" || router.route === "activity" || router.route === "recall" || router.route === "quality" || router.route === "friction" || router.route === "pinned" || router.route === "trash" || router.route === "recent-edits"}
   <div class="page-scroll-host" bind:this={pageScrollHost}>
     {#if router.route === "usage" || router.route === "token-usage"}
       <div class="page-scroll" {@attach overlayScrollbars({ axis: "y", host: pageScrollHost })}>

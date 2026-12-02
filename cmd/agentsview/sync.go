@@ -537,6 +537,7 @@ var runRemoteHostSync = func(
 		fullReason = remotesync.FullImportExplicit
 	}
 	return remotesync.RemoteSync{
+		EnabledProviders:        appCfg.PersonalProviders,
 		Host:                    rh.Host,
 		Source:                  source,
 		Full:                    full,
@@ -718,6 +719,7 @@ func prepareConfiguredRemoteHosts(
 			return nil, &remotesync.HostError{Host: host.Host, Operation: "configure", Err: err}
 		}
 		syncs = append(syncs, remotesync.RemoteSync{
+			EnabledProviders:        appCfg.PersonalProviders,
 			Host:                    host.Host,
 			Source:                  source,
 			Full:                    true,
@@ -965,7 +967,7 @@ func localSyncEngineConfig(appCfg config.Config) sync.EngineConfig {
 		Machine:                 appCfg.InstallationID,
 		BlockedResultCategories: appCfg.ResultContentBlockedCategories,
 		ArchiveContent:          appCfg.ArchiveContent,
-		FrictionEnabled:         appCfg.Friction.Enabled,
+		FrictionEnabled:         appCfg.Friction.Enabled && appCfg.PageEnabled("friction"),
 	}
 }
 

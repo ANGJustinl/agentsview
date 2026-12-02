@@ -74,6 +74,9 @@ func (s *Server) humaRawSyncUploadStart(
 	if err != nil {
 		return nil, err
 	}
+	if s.hostedFleet != nil && !s.fleetAllowed(ctx, identity.DeviceID, string(in.Body.Provider), "") {
+		return nil, apiError(http.StatusForbidden, "device source is disabled")
+	}
 	session, created, err := s.rawSyncUploads.Start(
 		ctx, identity, in.Body.Provider, in.Body.Object,
 	)
@@ -142,6 +145,15 @@ func (s *Server) humaRawSyncUploadAppend(
 	identity, err := rawSyncIdentityFromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if s.hostedFleet != nil {
+		session, err := s.rawSyncUploads.Status(ctx, identity, in.UploadID)
+		if err != nil {
+			return nil, rawSyncHTTPError(err)
+		}
+		if !s.fleetAllowed(ctx, identity.DeviceID, string(session.Provider), "") {
+			return nil, apiError(http.StatusForbidden, "device source is disabled")
+		}
 	}
 	session, err := s.rawSyncUploads.Append(
 		ctx, identity, in.UploadID, in.UploadOffset, in.RawBody,

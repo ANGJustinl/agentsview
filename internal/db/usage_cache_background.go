@@ -31,10 +31,10 @@ const (
 // Installed session versions remain the source of truth, so restarting a pass
 // naturally skips completed work.
 func (db *DB) StartUsageCacheBackfill(ctx context.Context) error {
-	return db.startUsageCacheBackfill(ctx, false)
+	return db.startUsageCacheBackfill(ctx, false, true)
 }
 
-func (db *DB) startUsageCacheBackfill(ctx context.Context, rerunIfActive bool) error {
+func (db *DB) startUsageCacheBackfill(ctx context.Context, rerunIfActive, explicit bool) error {
 	if db.readOnly {
 		return errors.New("usage cache background backfill requires a writable archive")
 	}
@@ -42,7 +42,13 @@ func (db *DB) startUsageCacheBackfill(ctx context.Context, rerunIfActive bool) e
 		ctx = context.Background()
 	}
 	db.usageBackfillMu.Lock()
-	db.usageBackfillEnabled = true
+	if !explicit && !db.usageBackfillEnabled {
+		db.usageBackfillMu.Unlock()
+		return nil
+	}
+	if explicit {
+		db.usageBackfillEnabled = true
+	}
 	if db.usageBackfillDone != nil {
 		select {
 		case <-db.usageBackfillDone:
@@ -144,7 +150,7 @@ func (db *DB) restartUsageCacheBackfillIfEnabled() error {
 	}
 	// The pass belongs to the archive, not to the reopen; StopUsageCacheBackfill
 	// cancels and joins it.
-	return db.StartUsageCacheBackfill(context.Background())
+	return db.startUsageCacheBackfill(context.Background(), false, false)
 }
 
 // UsagePricingDigest identifies the stored pricing catalog, so callers can tell whether a refresh committed any write.
@@ -164,7 +170,7 @@ func (db *DB) RewarmUsageCache() error {
 	}
 	// The pass outlives the refresh that requested it; StopUsageCacheBackfill
 	// cancels and joins it.
-	return db.startUsageCacheBackfill(context.Background(), true)
+	return db.startUsageCacheBackfill(context.Background(), true, false)
 }
 
 func (db *DB) isUsageBackfillEnabled() bool {
@@ -189,7 +195,19 @@ func (db *DB) usageBackfillPricingChanged(ctx context.Context, revision int64) (
 // StopUsageCacheBackfill cancels and joins the active pass before cache handles
 // are closed.
 func (db *DB) StopUsageCacheBackfill() {
+	db.stopUsageBackfill(false)
+}
+
+func (db *DB) DisableUsageCacheBackfill() {
+	db.stopUsageBackfill(true)
+}
+
+func (db *DB) stopUsageBackfill(disable bool) {
 	db.usageBackfillMu.Lock()
+	if disable {
+		db.usageBackfillEnabled = false
+		db.usageBackfillRerun = false
+	}
 	cancel := db.usageBackfillCancel
 	done := db.usageBackfillDone
 	db.usageBackfillMu.Unlock()

@@ -269,6 +269,10 @@ func (s *Store) GetActiveProjectLabels(ctx context.Context) ([]string, error) {
 	return scanIDs(rows)
 }
 
+func (s *Store) GetDeskFacets(ctx context.Context, agent, machine, project string) (db.DeskFacets, error) {
+	return db.CountDeskFacets(ctx, s.pages, db.ClickHouseQueryDialect(), agent, machine, project, nil)
+}
+
 func (s *Store) GetAgents(ctx context.Context, excludeOneShot, excludeAutomated bool) ([]db.AgentInfo, error) {
 	rows, err := s.pageQueryContext(ctx,
 		`SELECT agent, toInt64(COUNT(*)) FROM sessions WHERE agent <> '' AND `+

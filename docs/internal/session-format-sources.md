@@ -155,6 +155,21 @@ evidence; they do not establish whether a tool helped the task.
 
 ## Claude Code (`claude`)
 
+- **User images:** A desktop bridge transcript stored the prompt in a
+  `Files mentioned by the user:` envelope with a `My request:` delimiter.
+  The request included paired `<image name=... path="..."></image>` tags.
+  Claude's [image schema](https://platform.claude.com/docs/en/build-with-claude/vision)
+  also defines native `image` blocks with a `base64` source, `media_type`,
+  and `data`. The parser records the path in the bridge tag. A native block
+  with only `data` contributes a text placeholder in its original position.
+  `TestClaudeUserImagesKeepOnlyOriginalPaths` covers both shapes.
+
+- **Fleet projection (2026-11-28):** In addition to standard Anthropic image
+  blocks in tool-result content, a local Claude Code transcript repeated
+  the image as `toolUseResult.file.base64` under a result of type `image`.
+  The worker projects both copies before upload and preserves the remaining
+  fields. `TestFleetImageProjection` covers both shapes.
+
 - **Tool paths (rechecked 2026-11-29):** The
   [hooks reference](https://code.claude.com/docs/en/hooks#pretooluse-input)
   describes `file_path` as an absolute path for Read, Write, and Edit. The
@@ -804,6 +819,23 @@ fixtures retain this field; missing identities remain source-local.
   `internal/parser/cowork_paths.go`, and `internal/parser/cowork_provider.go`.
 
 ## Codex (`codex`)
+
+- **User images:** The pinned
+  [response schema](https://github.com/openai/codex/blob/3535c22b43e5d7a67322f6e85b267ef65577c227/codex-rs/protocol/src/models.rs#L827-L872)
+  defines `input_image` blocks with a flattened `image_url` or `file_id`.
+  A desktop rollout included a request envelope and standalone
+  `<image name=... path="...">` and `</image>` text blocks around an
+  `input_image` with a data URL. The parser records the original path once,
+  including when that file has disappeared. An image without a path retains a
+  text placeholder. `TestCodexUserImagesKeepOnlyOriginalPaths` covers
+  desktop ordering, local references, and a pathless image.
+
+- **Fleet projection (2026-11-28):** Local Codex rollouts contained image
+  blocks in tool output, compacted `replacement_history` and
+  `guardian_history`, and completed `McpToolCall` results. The latter
+  stored MCP image content and structured screenshot data URLs. The
+  worker removes those bytes from the upload copy while preserving the
+  JSONL record order. `TestFleetImageProjection` covers those forms.
 
 - **Reasoning, compaction, and usage repeats (checked 2026-11-11 at
   `87b7bdbf2efb9cb6fb15d821ef535061012c0138`):** The pinned

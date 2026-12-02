@@ -1,4 +1,115 @@
 {
+  "personal_fleet_collection": "収集",
+  "personal_fleet_source_count": "有効なソース（{count}）",
+  "personal_fleet_paused": "一時停止中",
+  "personal_fleet_applied": "デバイスに適用済み",
+  "personal_fleet_enable": "収集を有効にする",
+  "personal_fleet_upgrade_required": "収集設定を適用するには worker を更新してください。",
+  "personal_fleet_local_only": "リモート収集に非対応",
+  "personal_fleet_globally_disabled": "Hub 全体で無効",
+  "personal_fleet_worker_unsupported": "この worker バージョンでは非対応",
+  "personal_fleet_saved": "収集ポリシーを Hub に保存しました",
+  "personal_fleet_collecting": "収集中",
+  "personal_fleet_sync_ok": "完了",
+  "personal_fleet_sync_skipped": "スキップ",
+  "personal_fleet_queued": "待機中",
+  "personal_fleet_issued": "デバイスが受領済み",
+  "personal_fleet_updated": "新バージョンを確認済み",
+  "personal_fleet_failed": "失敗",
+  "personal_fleet_rolled_back": "ロールバック済み",
+  "message_content_image_collection_paused": "収集が一時停止中のため、元の画像を開けません · {name}",
+  "personal_never": "未報告",
+  "personal_stale": "チェックイン期限切れ",
+  "personal_recent": "最近接続",
+  "personal_waiting": "次回チェックイン待ち",
+  "personal_report": "報告を要求",
+  "personal_instance": "インスタンス",
+  "personal_pages": "有効なページ",
+  "personal_apply": "適用",
+  "personal_devices": "デバイスと更新",
+  "personal_uptime": "稼働時間",
+  "personal_version": "対象バージョン",
+  "personal_update": "更新を予約",
+  "nav_personal_desk": "個人セッション",
+  "personal_desk_confirmed_hours": "{hours} 時間前に確認",
+  "personal_desk_enable_providers": "インスタンス管理でプロバイダーを追加で有効化…",
+  "personal_desk_all_providers": "すべてのプロバイダー",
+  "personal_desk_all_devices": "すべてのデバイス",
+  "personal_desk_recent": "最近",
+  "personal_desk_search": "セッションを検索",
+  "personal_desk_close_search": "検索を閉じる",
+  "personal_desk_load_more": "さらに読み込む",
+  "personal_desk_filter": "並べ替えと絞り込み",
+  "personal_desk_sort": "並べ替え",
+  "personal_desk_sort_recent": "最近のアクティビティ",
+  "personal_desk_sort_count": "セッション数",
+  "personal_desk_sort_name": "名前",
+  "personal_desk_load_older": "以前のメッセージを読み込む",
+  "personal_desk_clear_device": "すべてのデバイスを表示",
+  "personal_desk_meta_messages": "{count} 件のメッセージ",
+  "personal_desk_info": "セッション情報",
+  "personal_desk_cost": "コスト",
+  "personal_desk_output_tokens": "出力トークン",
+  "personal_desk_peak_context": "最大コンテキスト",
+  "personal_desk_duration": "合計時間",
+  "personal_desk_tool_calls": "ツール呼び出し",
+  "personal_desk_models": "モデル",
+  "personal_desk_steps": "{count} ステップ",
+  "personal_desk_steps_duration": "{count} ステップ · {duration}",
+  "personal_desk_readonly": "読み取り専用 · {provider} でこのセッションを続ける",
+  "personal_desk_questions_outside_steps": "質問をステップの外に表示",
+  "personal_desk_question_title": "あなたへの質問",
+  "personal_desk_question_recommended": "推奨",
+  "personal_desk_question_custom": "自由回答：{answer}",
+  "personal_desk_question_unanswered": "未回答",
+  "personal_desk_goal_set": "目標を設定：{goal}",
+  "personal_desk_goal_status": "目標の状態",
+  "personal_desk_goal_active": "進行中",
+  "personal_desk_goal_paused": "一時停止",
+  "personal_desk_goal_complete": "完了",
+  "personal_disabled_page": "このページは無効です。",
+  "personal_retry_policy": "設定を再読み込み",
+  "personal_instance_description": "このインスタンスで表示するページを選びます。",
+  "personal_devices_description": "デバイスのチェックインを確認し、レポートを依頼し、更新をキューに追加します。",
+  "personal_search_keywords_instance": "ページ インスタンス 有効 無効 pages",
+  "personal_search_keywords_devices": "デバイス 更新 バージョン レポート 稼働時間 devices fleet update",
+  "personal_loading": "インスタンス設定を読み込み中…",
+  "personal_read_only": "このインスタンスは読み取り専用のため、変更を保存できません。",
+  "personal_discard": "変更を破棄",
+  "personal_saving": "保存中…",
+  "personal_saved": "インスタンス設定を保存しました",
+  "personal_devices_loading": "デバイスを読み込み中…",
+  "personal_devices_section": "デバイス",
+  "personal_devices_empty": "デバイスはまだありません",
+  "personal_devices_empty_hint": "最初のチェックイン後にデバイスがここに表示されます。",
+  "personal_col_device": "デバイス",
+  "personal_col_version": "インストール済み",
+  "personal_col_contact": "最終チェックイン",
+  "personal_col_sync": "同期",
+  "personal_select_all": "すべてのデバイスを選択",
+  "personal_select_device": "{name} を選択",
+  "personal_selected_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countNumber = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countNumber} 台のデバイスを選択中",
+        "countPlural=other": "{countNumber} 台のデバイスを選択中"
+      }
+    }
+  ],
+  "personal_version_hint": "形式: v1.2.3",
+  "personal_uptime_days": "{days}日 {hours}時間",
+  "personal_uptime_hours": "{hours}時間 {minutes}分",
+  "personal_uptime_minutes": "{minutes}分",
+  "personal_report_requested": "レポートを依頼しました",
+  "personal_update_queued": "{version} への更新をキューに追加しました",
+  "personal_batches": "最近の更新",
+  "personal_batches_empty": "キューに入っている更新はありません",
   "data_reclassify_session_preview_filtered_empty": "プレビューするセッションがありません。自動セッションは非表示です。含めるにはフィルターボタンを使用してください。",
   "data_batch_saving_progress": [
     {
@@ -8,7 +119,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "{countNumber} 件中 {savedNumber} 件を保存中…" }
+      "match": {
+        "*": "{countNumber} 件中 {savedNumber} 件を保存中…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "ワークツリープレフィックス",
@@ -293,6 +406,18 @@
   "message_content_role_agent": "エージェント",
   "message_content_role_teammate": "チームメイト",
   "message_content_role_user": "ユーザー",
+  "message_content_image": "画像",
+  "message_content_load_image": "画像を読み込む · {name}",
+  "message_content_loading_image": "画像を読み込み中 · {name}",
+  "message_content_image_unavailable": "画像を読み込めません · {name}",
+  "message_content_load_device_image": "画像を読み込む · {name} · {device}",
+  "message_content_image_offline": "元の端末がオフラインです · {name}",
+  "message_content_image_not_enrolled": "元の端末で画像共有が設定されていません · {name}",
+  "message_content_image_not_found": "元のファイルが見つかりません · {name}",
+  "message_content_image_not_allowed": "元のファイルを読み取る権限がありません · {name}",
+  "message_content_image_ambiguous": "元の端末を特定できません · {name}",
+  "message_content_image_busy": "元の端末は使用中です · {name}",
+  "message_content_image_timeout": "元の端末からの応答がタイムアウトしました · {name}",
   "message_content_copy_message": "メッセージをコピーする",
   "message_content_copy_link": "メッセージへのリンクをコピー",
   "message_content_copied_message": "コピーされたメッセージ",
@@ -397,6 +522,7 @@
   "tool_block_image_open": "画像を原寸で表示",
   "tool_block_image_close": "原寸の画像を閉じる",
   "thinking_block_label": "考え",
+  "thinking_block_label_duration": "{duration} 思考",
   "compact_boundary_title": "この時点でコンテキスト ウィンドウが圧縮されました",
   "compact_boundary_label": "圧縮されたコンテキスト",
   "transcript_empty_messages": [
@@ -486,7 +612,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "ユーザーメッセージ {countLabel} 件" }
+      "match": {
+        "countPlural=other": "ユーザーメッセージ {countLabel} 件"
+      }
     }
   ],
   "sidebar_row_open_in_new_tab": "新しいタブで開く",
@@ -1022,7 +1150,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のプロジェクトを選択中" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のプロジェクトを選択中"
+      }
     }
   ],
   "data_selection_clear": "クリア",
@@ -1035,7 +1165,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のプロジェクトを選択中" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のプロジェクトを選択中"
+      }
     }
   ],
   "data_batch_label": "一括",
@@ -1053,7 +1185,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個のフォルダー" }
+      "match": {
+        "countPlural=other": "{countNumber} 個のフォルダー"
+      }
     }
   ],
   "data_batch_target_project": "選択したフォルダーの割り当て先",
@@ -1066,7 +1200,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件の修正を保存" }
+      "match": {
+        "countPlural=other": "{countNumber} 件の修正を保存"
+      }
     }
   ],
   "data_batch_partial_save": "{count} 件中 {saved} 件を保存しました。",
@@ -2383,6 +2519,18 @@
   "appearance_on": "オン",
   "appearance_off": "オフ",
   "appearance_zoom": "ズーム",
+  "settings_fleet_embedded_images": "Fleet の埋め込み画像をアップロード",
+  "settings_fleet_embedded_images_hint": "管理対象の端末上の Codex と Claude に適用されます。オフにするとアップロード前に埋め込み画像のデータを削除し、元画像へのリンクを保持します。次回のチェックインから有効です。",
+  "personal_fleet_image_upgrade": "このソースを収集するにはワーカーの更新が必要です",
+  "personal_fleet_upload_ok": "Hub にアップロード済み",
+  "personal_fleet_sync_unknown": "結果不明",
+  "personal_fleet_import_accepted": "Hub で受信済み",
+  "personal_fleet_import_processing": "Hub で解析中",
+  "personal_fleet_import_queued": "Hub で処理待ち",
+  "personal_fleet_import_awaiting_parent": "フォーク元のセッションを待機中",
+  "personal_fleet_import_retrying": "Hub でインポートを再試行中",
+  "personal_fleet_import_failed": "Hub でのインポートに失敗",
+  "personal_fleet_import_indexed": "Hub でインデックス作成済み",
   "settings_tool_result_images": "ツール結果の画像",
   "settings_tool_result_images_keep": "保持",
   "settings_tool_result_images_drop": "破棄",
@@ -2575,7 +2723,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "+{countLabel} 件", "countPlural=other": "+{countLabel} 件" }
+      "match": {
+        "countPlural=one": "+{countLabel} 件",
+        "countPlural=other": "+{countLabel} 件"
+      }
     }
   ],
   "tool_sequences_calls_hidden_between": [
@@ -3026,7 +3177,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のダイジェストを作成しました" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のダイジェストを作成しました"
+      }
     }
   ],
   "friction_build_nothing": "完了済みの日にはすべてダイジェストがあります。",
@@ -3096,7 +3249,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のセッションをスキャン" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のセッションをスキャン"
+      }
     }
   ],
   "friction_headline_title": "要確認",
@@ -3111,7 +3266,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 回発生" }
+      "match": {
+        "countPlural=other": "{countNumber} 回発生"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3122,7 +3279,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 件のセッション" }
+      "match": {
+        "countPlural=other": "{countNumber} 件のセッション"
+      }
     }
   ],
   "friction_pattern_first_seen": "初回検出 {date}",
@@ -3143,7 +3302,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 回の中断" }
+      "match": {
+        "countPlural=other": "{countNumber} 回の中断"
+      }
     }
   ],
   "friction_kind_correction": "修正指示",
@@ -3209,7 +3370,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "テキスト区間", "countPlural=other": "テキスト区間" }
+      "match": {
+        "countPlural=one": "テキスト区間",
+        "countPlural=other": "テキスト区間"
+      }
     }
   ],
   "empty_archive_title": "まだセッションがありません",

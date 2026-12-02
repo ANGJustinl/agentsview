@@ -366,6 +366,43 @@ func writeCodexTranscriptRoot(t *testing.T, uuid, transcript string) string {
 	return root
 }
 
+func TestCodexUserImagesSurviveScopedReparseAndAppend(t *testing.T) {
+	const id = "00000000-0000-4000-8000-000000000188"
+	const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+	const image = "[Image #1](agentsview-source-image:original.png)"
+	const blocks = `{"type":"input_text","text":"<image name=[Image #1] path=\"original.png\">"},{"type":"input_image","image_url":"data:image/png;base64,` + png + `"},{"type":"input_text","text":"</image>"}`
+	rollout := `{"timestamp":"2024-01-01T10:00:00Z","type":"session_meta","payload":{"id":"` + id + `","originator":"codex_cli_rs"}}` + "\n" +
+		`{"timestamp":"2024-01-01T10:00:01Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"First"},` + blocks + `]}}` + "\n"
+	root := writeCodexTranscriptRoot(t, id, rollout)
+	path := filepath.Join(root, "2024", "01", "01", "rollout-2024-01-01T10-00-00-"+id+".jsonl")
+	database := openTestDB(t)
+	assetDir := t.TempDir()
+	database.SetAssetsDir(assetDir)
+	engine := syncCodexParityEngine(t, database, root, 1)
+
+	check := func(want ...string) {
+		t.Helper()
+		messages, err := database.GetAllMessages(t.Context(), "codex:"+id)
+		require.NoError(t, err)
+		require.Len(t, messages, len(want))
+		for i, text := range want {
+			assert.Equal(t, text, messages[i].Content)
+		}
+		files, err := os.ReadDir(assetDir)
+		require.NoError(t, err)
+		assert.Empty(t, files)
+	}
+	check("First\n" + image)
+
+	rollout += `{"timestamp":"2024-01-01T10:00:02Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Second"},` + blocks + `]}}` + "\n"
+	require.NoError(t, os.WriteFile(path, []byte(rollout), 0o644))
+	require.NoError(t, engine.SyncPathsContext(t.Context(), []string{path}))
+	check("First\n"+image, "Second\n"+image)
+
+	require.NoError(t, engine.ReparsePathsContext(t.Context(), []string{path}))
+	check("First\n"+image, "Second\n"+image)
+}
+
 // syncCodexParityEngine builds an engine over the fixture root with the
 // given staged threshold and runs one cold sync.
 func syncCodexParityEngine(

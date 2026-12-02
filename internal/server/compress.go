@@ -4,6 +4,8 @@ import (
 	"compress/gzip"
 	"net/http"
 	"strings"
+
+	"go.kenn.io/agentsview/internal/fleet"
 )
 
 const gzipMinLength = 512
@@ -208,12 +210,15 @@ func isEventStreamContentType(value string) bool {
 func isStreamingPath(path string) bool {
 	switch {
 	case path == "/api/v1/events",
+		path == fleet.ImageRequestsPath,
 		path == "/api/v1/changes/stream",
 		path == "/api/v1/remote-sync/archive",
 		path == "/api/v1/sync",
 		path == "/api/v1/resync",
 		path == "/api/v1/secrets/scan",
 		path == "/api/v1/insights/generate":
+		return true
+	case strings.HasPrefix(path, "/api/v1/sessions/") && strings.Contains(path, "/messages/") && strings.Contains(path, "/images/"):
 		return true
 	case strings.HasSuffix(path, "/watch"):
 		return true

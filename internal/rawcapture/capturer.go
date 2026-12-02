@@ -11,7 +11,10 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"go.kenn.io/agentsview/internal/parser"
@@ -50,6 +53,8 @@ type observedCaptureEntry struct {
 	info               os.FileInfo
 	identity           string
 	checkpointIdentity string
+	projection         parser.AgentType
+	projectedAppend    bool
 }
 
 type capturedFileState struct {
@@ -89,6 +94,15 @@ type Capturer struct {
 	sqliteBackup   func(context.Context, *sql.Conn, string, int64) error
 	capturePhase   func(capturePhase, string)
 	discardObjects func(context.Context, []rawsync.ObjectRef) error
+	stripImages    bool
+}
+
+// NewWithoutEmbeddedImages uses the raw capture outbox with device-side
+// transcript projection before any object is installed.
+func NewWithoutEmbeddedImages(store *rawcheckpoint.Store) *Capturer {
+	c := New(store)
+	c.stripImages = true
+	return c
 }
 
 // New constructs a capturer over one durable checkpoint store.
@@ -132,6 +146,18 @@ func (c *Capturer) capture(ctx context.Context, provider parser.Provider, source
 		return Result{}, ErrUnsupportedProvider
 	}
 	originalPlan := plan
+	if c.stripImages {
+		plan.Entries = slices.DeleteFunc(slices.Clone(plan.Entries), func(entry parser.RawCaptureEntry) bool {
+			switch strings.ToLower(filepath.Ext(entry.Path)) {
+			case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp", ".heic", ".ico", ".tif", ".tiff":
+				return true
+			}
+			return false
+		})
+		if len(plan.Entries) == 0 {
+			return Result{Status: StatusUnchanged}, nil
+		}
+	}
 	root, err := c.store.ResolveConfiguredRoot(ctx, source.Provider, originalPlan.ConfiguredRoot)
 	if err != nil {
 		return Result{}, err
@@ -277,6 +303,16 @@ func (c *Capturer) capture(ctx context.Context, provider parser.Provider, source
 		return Result{}, err
 	}
 	defer closeObservedEntries(observed)
+	if c.stripImages {
+		for i := range observed {
+			if parser.FleetProjectsImages(identity.Provider) && projectedLogPath(observed[i].planned.Path) {
+				observed[i].projection = identity.Provider
+				observed[i].checkpointIdentity = fmt.Sprintf("fleet-image-%d:%s", parser.FleetImageProjection+1, captureCheckpointIdentity(observed[i]))
+				observed[i].projectedAppend = observed[i].planned.Appendable && strings.EqualFold(filepath.Ext(observed[i].planned.Path), ".jsonl")
+				observed[i].planned.Appendable = observed[i].projectedAppend
+			}
+		}
+	}
 	if !observationRecorded {
 		if err := c.store.RecordSourceObservation(ctx, identity); err != nil {
 			return Result{}, err
@@ -383,7 +419,17 @@ func (c *Capturer) capture(ctx context.Context, provider parser.Provider, source
 		planned := observed[i].planned
 		var entry rawcheckpoint.CapturedEntry
 		var newlyInstalled bool
-		if assessment.mode == captureAppend && planned.Appendable &&
+		if assessment.mode == captureAppend && observed[i].projectedAppend {
+			base := assessment.appendBases[i]
+			offset, _ := projectedOffset(observed[i], base)
+			if observed[i].info.Size() > offset {
+				entry, newlyInstalled, err = c.captureProjectedFile(ctx, observed[i], base, offset)
+			} else {
+				entry = base
+				entry.FileIdentity = observed[i].identity
+				entry.ModTimeNS = observed[i].info.ModTime().UnixNano()
+			}
+		} else if assessment.mode == captureAppend && planned.Appendable &&
 			observed[i].info.Size() > assessment.appendBases[i].Length {
 			entry, newlyInstalled, err = c.captureAppendFile(
 				ctx, observed[i], assessment.appendBases[i],
@@ -403,12 +449,15 @@ func (c *Capturer) capture(ctx context.Context, provider parser.Provider, source
 		capturedIdentity := entry.FileIdentity
 		capturedModTimeNS := entry.ModTimeNS
 		entry.FileIdentity = observed[i].checkpointIdentity
+		if observed[i].projectedAppend {
+			entry.FileIdentity = fmt.Sprintf("%s:%d", entry.FileIdentity, observed[i].info.Size())
+		}
 		if snapshot {
 			entry.ModTimeNS = snapshotSourceModTimeNS
 		}
 		entries = append(entries, entry)
 		capturedFiles = append(capturedFiles, capturedFileState{
-			length:       entry.Length,
+			length:       observed[i].info.Size(),
 			modTimeNS:    capturedModTimeNS,
 			fileIdentity: capturedIdentity,
 			prefixSHA256: entry.PrefixSHA256,
@@ -479,24 +528,24 @@ func (c *Capturer) provisionalAssessment(
 	var suffixBytes int64
 	for _, current := range observed {
 		previous, ok := byPath[current.planned.Path]
-		if !ok || previous.Appendable != current.planned.Appendable ||
-			previous.FileIdentity != captureCheckpointIdentity(current) {
+		offset, matches := captureBaseOffset(current, previous)
+		if !ok || !matches {
 			return full
 		}
 		entry := cloneCapturedEntry(previous)
 		if current.planned.Appendable {
-			if current.info.Size() < previous.Length {
+			if current.info.Size() < offset {
 				return full
 			}
-			entry.Length = current.info.Size()
+			entry.Length += current.info.Size() - offset
 			entry.ModTimeNS = current.info.ModTime().UnixNano()
-			if current.info.Size() > previous.Length {
-				growth := current.info.Size() - previous.Length
+			if current.info.Size() > offset {
+				growth := current.info.Size() - offset
 				suffixBytes += growth
 				entry.Objects = append(entry.Objects,
 					placeholderObjectRef(len(entry.Objects), growth))
 			}
-		} else if current.info.Size() != previous.Length {
+		} else if current.projection != "" || current.info.Size() != previous.Length {
 			return full
 		}
 		prospective = append(prospective, entry)
@@ -625,32 +674,40 @@ func (c *Capturer) assessCapture(
 	var suffixBytes int64
 	for _, current := range observed {
 		previous, ok := byPath[current.planned.Path]
-		if !ok || previous.Appendable != current.planned.Appendable ||
-			previous.FileIdentity != captureCheckpointIdentity(current) {
+		offset, matches := captureBaseOffset(current, previous)
+		if !ok || !matches {
 			return full, nil
 		}
 		appendBases = append(appendBases, cloneCapturedEntry(previous))
 		if current.planned.Appendable {
-			if current.info.Size() < previous.Length {
+			if current.info.Size() < offset {
 				return full, nil
 			}
-			digest, length, err := hashOpenFilePrefixContext(
-				ctx, current.file, previous.Length,
-			)
+			var digest string
+			var err error
+			if current.projectedAppend {
+				digest, err = projectedTail(ctx, current.file, offset)
+			} else {
+				var length int64
+				digest, length, err = hashOpenFilePrefixContext(ctx, current.file, offset)
+				if err == nil && length != offset {
+					return full, nil
+				}
+			}
 			if err != nil {
 				return captureAssessment{}, fmt.Errorf(
 					"rawcapture: hash %q: %w", current.planned.Path,
 					sanitizeFilesystemError(err),
 				)
 			}
-			if length != previous.Length || digest != previous.PrefixSHA256 {
+			if digest != previous.PrefixSHA256 {
 				return full, nil
 			}
 			entry := cloneCapturedEntry(previous)
-			entry.Length = current.info.Size()
+			entry.Length += current.info.Size() - offset
 			entry.ModTimeNS = current.info.ModTime().UnixNano()
-			if current.info.Size() > previous.Length {
-				growth := current.info.Size() - previous.Length
+			if current.info.Size() > offset {
+				growth := current.info.Size() - offset
 				suffixBytes += growth
 				entry.Objects = append(entry.Objects, placeholderObjectRef(len(entry.Objects), growth))
 			}
@@ -664,13 +721,16 @@ func (c *Capturer) assessCapture(
 				sanitizeFilesystemError(err),
 			)
 		}
-		if length != previous.Length || digest != previous.PrefixSHA256 {
+		if (current.projection == "" && length != previous.Length) || digest != previous.PrefixSHA256 {
 			return full, nil
 		}
 		prospective = append(prospective, cloneCapturedEntry(previous))
 	}
 	if suffixBytes == 0 {
 		return captureAssessment{entries: prospective, unchanged: true}, nil
+	}
+	if slices.ContainsFunc(observed, func(entry observedCaptureEntry) bool { return entry.projection != "" && !entry.projectedAppend }) {
+		return full, nil
 	}
 	return captureAssessment{
 		mode: captureAppend, objectBytes: suffixBytes, entries: prospective,
@@ -702,6 +762,22 @@ func captureCheckpointIdentity(entry observedCaptureEntry) string {
 		return entry.checkpointIdentity
 	}
 	return entry.identity
+}
+
+func projectedOffset(current observedCaptureEntry, previous rawcheckpoint.CapturedEntry) (int64, bool) {
+	value, ok := strings.CutPrefix(previous.FileIdentity, captureCheckpointIdentity(current)+":")
+	offset, err := strconv.ParseInt(value, 10, 64)
+	return offset, ok && err == nil && offset >= 0
+}
+
+func captureBaseOffset(current observedCaptureEntry, previous rawcheckpoint.CapturedEntry) (int64, bool) {
+	if previous.Appendable != current.planned.Appendable {
+		return 0, false
+	}
+	if current.projectedAppend {
+		return projectedOffset(current, previous)
+	}
+	return previous.Length, previous.FileIdentity == captureCheckpointIdentity(current)
 }
 
 func placeholderObjectRef(index int, length int64) rawsync.ObjectRef {

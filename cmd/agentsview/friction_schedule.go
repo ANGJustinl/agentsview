@@ -26,7 +26,7 @@ type workTracker interface {
 }
 
 func newFrictionRunner(cfg config.Config, store frictionRunnerStore, now func() time.Time) (*review.Runner, error) {
-	if !cfg.Friction.Enabled || store == nil {
+	if !cfg.Friction.Enabled || !cfg.PageEnabled("friction") || store == nil {
 		return nil, nil
 	}
 	if local, ok := store.(interface{ ArchiveContent() config.ArchiveContent }); ok && local.ArchiveContent().UsageOnly() {
@@ -106,6 +106,13 @@ func startFrictionReview(
 	ctx context.Context, cfg config.Config, store frictionRunnerStore,
 	exclusive func(func() error) error,
 ) (*review.Runner, func()) {
+	return startGuardedFrictionReview(ctx, cfg, store, exclusive, nil)
+}
+
+func startGuardedFrictionReview(
+	ctx context.Context, cfg config.Config, store frictionRunnerStore,
+	exclusive func(func() error) error, srv *server.Server,
+) (*review.Runner, func()) {
 	runner, err := newFrictionRunner(cfg, store, time.Now)
 	if err != nil {
 		log.Printf("friction review disabled: %v", err)
@@ -114,7 +121,11 @@ func startFrictionReview(
 	if runner == nil {
 		return nil, func() {}
 	}
-	scheduler := poller.Start(ctx, review.Job(runner, exclusive))
+	job := review.Job(runner, exclusive)
+	if srv != nil {
+		job.Run = srv.GuardFrictionJob(job.Run)
+	}
+	scheduler := poller.Start(ctx, job)
 	return runner, scheduler.Wait
 }
 
@@ -127,7 +138,7 @@ func startLocalFrictionReview(
 	exclusive := frictionExclusive(tracker, func(work func() error) error {
 		return srv.SerializeArchiveWrite(ctx, work)
 	})
-	runner, wait := startFrictionReview(ctx, cfg, store, exclusive)
+	runner, wait := startGuardedFrictionReview(ctx, cfg, store, exclusive, srv)
 	server.WithFriction(runner, exclusive)(srv)
 	return wait
 }

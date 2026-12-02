@@ -77,6 +77,8 @@ const (
 // ToolCall represents a single tool invocation stored in
 // the tool_calls table.
 type ToolCall struct {
+	// SourceImageURL is populated by the session messages HTTP reader.
+	SourceImageURL      string `json:"source_image_url,omitempty" doc:"On-demand original image for a file-reading step"`
 	usageTouchCandidate bool
 	usageRebuildTouch   bool
 	ObservedOutcome     *string           `json:"-"`

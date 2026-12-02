@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { pagePolicy } from "../../personal/policy.svelte.js";
   import { StatusBar, Tooltip } from "@kenn-io/kit-ui";
   import { m } from "../../i18n/index.js";
   import { sync } from "../../stores/sync.svelte.js";
@@ -84,7 +85,7 @@
       relativeTimeTick = Date.now();
     }, RELATIVE_TIME_REFRESH_MS);
     const loadCodexCloudStatus = () => {
-      if (!document.hidden) void codexCloudStatus.load();
+      if (!document.hidden && pagePolicy.providers.includes("codex-cloud")) void codexCloudStatus.load();
     };
     loadCodexCloudStatus();
     const codexCloudInterval = window.setInterval(

@@ -1530,6 +1530,40 @@ components:
         - agentBreakdowns
         - machineBreakdowns
       type: object
+    DbDeskFacet:
+      additionalProperties: false
+      properties:
+        last_active_at:
+          type: string
+        name:
+          type: string
+        session_count:
+          format: int64
+          type: integer
+      required:
+        - name
+        - session_count
+      type: object
+    DbDeskFacets:
+      additionalProperties: false
+      properties:
+        agents:
+          items:
+            $ref: "#/components/schemas/DbDeskFacet"
+          type: array
+        machines:
+          items:
+            $ref: "#/components/schemas/DbDeskFacet"
+          type: array
+        projects:
+          items:
+            $ref: "#/components/schemas/DbDeskFacet"
+          type: array
+      required:
+        - agents
+        - machines
+        - projects
+      type: object
     DbDiagnosticEvent:
       additionalProperties: false
       properties:
@@ -4285,6 +4319,9 @@ components:
           type: array
         skill_name:
           type: string
+        source_image_url:
+          description: On-demand original image for a file-reading step
+          type: string
         subagent_session_id:
           type: string
         tool_name:
@@ -5263,6 +5300,153 @@ components:
         - Chunks
         - Skipped
         - Stale
+      type: object
+    FleetCollection:
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        providers:
+          items:
+            type: string
+          type: array
+      required:
+        - enabled
+        - providers
+      type: object
+    FleetDevice:
+      additionalProperties: false
+      properties:
+        applied_policy:
+          type: string
+        collection:
+          $ref: "#/components/schemas/FleetCollection"
+        id:
+          type: string
+        image_projection:
+          format: int64
+          type: integer
+        image_projection_upgrade:
+          type: boolean
+        ingestion:
+          additionalProperties:
+            $ref: "#/components/schemas/FleetIngestionStatus"
+          type: object
+        last_seen_at:
+          format: date-time
+          type: string
+        last_sync_at:
+          format: date-time
+          type: string
+        last_sync_status:
+          type: string
+        machine_ids:
+          description: Archive machine keys for matching session.machine or a hosted session's source_machines
+          items:
+            type: string
+          type: array
+        managed_collection:
+          type: boolean
+        name:
+          type: string
+        policy:
+          $ref: "#/components/schemas/FleetPolicy"
+        report_requested_at:
+          format: date-time
+          type: string
+        supported_providers:
+          items:
+            type: string
+          type: array
+        sync_status:
+          type: string
+        uptime_seconds:
+          format: int64
+          type: integer
+        version:
+          type: string
+      required:
+        - machine_ids
+        - collection
+        - policy
+        - id
+        - name
+        - version
+        - last_seen_at
+        - uptime_seconds
+        - sync_status
+        - managed_collection
+      type: object
+    FleetDevicesOutputBody:
+      additionalProperties: false
+      properties:
+        control_writable:
+          type: boolean
+        devices:
+          items:
+            $ref: "#/components/schemas/FleetDevice"
+          type: array
+        providers:
+          items:
+            $ref: "#/components/schemas/FleetProvider"
+          type: array
+      required:
+        - devices
+        - providers
+      type: object
+    FleetIngestionStatus:
+      additionalProperties: false
+      properties:
+        accepted_at:
+          format: date-time
+          type: string
+        at:
+          format: date-time
+          type: string
+        published_at:
+          format: date-time
+          type: string
+        status:
+          type: string
+      required:
+        - status
+        - at
+      type: object
+    FleetPolicy:
+      additionalProperties: false
+      properties:
+        providers:
+          items:
+            type: string
+          type: array
+        resumable:
+          type: boolean
+        revision:
+          type: string
+        upload_embedded_images:
+          type: boolean
+      required:
+        - revision
+        - providers
+        - upload_embedded_images
+        - resumable
+      type: object
+    FleetProvider:
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        id:
+          type: string
+        name:
+          type: string
+        remote:
+          type: boolean
+      required:
+        - id
+        - name
+        - remote
+        - enabled
       type: object
     FrictionDiagnosticGroup:
       additionalProperties: false
@@ -8465,6 +8649,9 @@ components:
           items:
             type: string
           type: array
+        fleet_upload_embedded_images:
+          description: Include embedded Codex and Claude images in Fleet uploads
+          type: boolean
         github_configured:
           type: boolean
         host:
@@ -8521,6 +8708,7 @@ components:
         - port
         - chart_palette
         - tool_result_images
+        - fleet_upload_embedded_images
         - insight_default_agent
         - require_auth
         - read_only
@@ -8544,6 +8732,8 @@ components:
           items:
             type: string
           type: array
+        fleet_upload_embedded_images:
+          type: boolean
         require_auth:
           type: boolean
         terminal:
@@ -14985,6 +15175,170 @@ paths:
       summary: Initialize conversation export
       tags:
         - Export
+  /api/v1/fleet/devices:
+    get:
+      operationId: get-api-v1-fleet-devices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FleetDevicesOutputBody"
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: List fleet devices and their session machine keys
+      tags:
+        - Fleet
+  /api/v1/fleet/devices/{id}/collection:
+    put:
+      operationId: put-api-v1-fleet-devices-id-collection
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FleetCollection"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Set a device collection policy
+      tags:
+        - Fleet
   /api/v1/friction/digests:
     get:
       operationId: get-api-v1-friction-digests
@@ -17329,6 +17683,107 @@ paths:
       summary: List openers
       tags:
         - Openers
+  /api/v1/personal/desk/facets:
+    get:
+      operationId: get-api-v1-personal-desk-facets
+      parameters:
+        - description: Agent selector for machine counts
+          explode: false
+          in: query
+          name: agent
+          schema:
+            description: Agent selector for machine counts
+            type: string
+        - description: Machine ID, alias or unique display label for agent counts
+          explode: false
+          in: query
+          name: machine
+          schema:
+            description: Machine ID, alias or unique display label for agent counts
+            type: string
+        - description: Exact session project for both counts
+          explode: false
+          in: query
+          name: project
+          schema:
+            description: Exact session project for both counts
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DbDeskFacets"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Count visible sessions for the personal desk filters
+      tags:
+        - Personal
   /api/v1/pins:
     get:
       operationId: get-api-v1-pins
@@ -22847,6 +23302,122 @@ paths:
       summary: Pin message
       tags:
         - Pins
+  /api/v1/sessions/{id}/messages/{ordinal}/images/{index}:
+    get:
+      operationId: get-api-v1-sessions-id-messages-ordinal-images-index
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: ordinal
+          required: true
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Zero-based image index within this message
+          in: path
+          name: index
+          required: true
+          schema:
+            description: Zero-based image index within this message
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/octet-stream:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+            X-Content-Type-Options:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Read an original image referenced by a session message
+      tags:
+        - Sessions
   /api/v1/sessions/{id}/open:
     post:
       operationId: post-api-v1-sessions-id-open

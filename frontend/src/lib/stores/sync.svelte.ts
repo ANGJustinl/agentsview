@@ -122,6 +122,7 @@ class SyncStore {
   private watchVisibilityHandler: (() => void) | null = null;
   private pollVisibilityHandler: (() => void) | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private statusPoll: Promise<void> | null = null;
   private lastStatsParams: {
     include_one_shot?: boolean;
     include_automated?: boolean;
@@ -241,13 +242,18 @@ class SyncStore {
   startPolling() {
     this.stopPolling();
     this.pollVisibilityHandler = () => {
-      if (!document.hidden) void this.loadStatus();
+      if (!document.hidden) this.pollOnce();
     };
     document.addEventListener("visibilitychange", this.pollVisibilityHandler);
     this.pollTimer = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
-      void this.loadStatus();
+      this.pollOnce();
     }, POLL_INTERVAL_MS);
+  }
+
+  private pollOnce() {
+    if (this.statusPoll) return;
+    this.statusPoll = this.loadStatus().finally(() => { this.statusPoll = null; });
   }
 
   stopPolling() {

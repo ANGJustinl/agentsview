@@ -96,6 +96,16 @@ Add to your MCP client config (e.g. Claude Desktop):
 				Version: version,
 				Profile: profile,
 			}
+			if remote, _ := cmd.Flags().GetString("server"); remote == "" {
+				local, err := config.LoadPFlagsFor(cmd.Flags(), config.ScopeLocal)
+				if err != nil {
+					return err
+				}
+				opts.PageEnabled = func(page string) bool {
+					cfg, err := config.LoadReadOnlyAt(local.DataDir)
+					return err == nil && cfg.PageEnabled(page)
+				}
+			}
 
 			cfg, cfgErr := config.LoadPFlagsFor(cmd.Flags(), config.ScopeLocal)
 			if cfgErr == nil {

@@ -1,4 +1,115 @@
 {
+  "personal_fleet_collection": "收集",
+  "personal_fleet_source_count": "已啟用來源（{count}）",
+  "personal_fleet_paused": "已暫停",
+  "personal_fleet_applied": "裝置已套用",
+  "personal_fleet_enable": "啟用收集",
+  "personal_fleet_upgrade_required": "更新 worker 後才能套用收集設定。",
+  "personal_fleet_local_only": "不支援遠端收集",
+  "personal_fleet_globally_disabled": "Hub 已全域停用",
+  "personal_fleet_worker_unsupported": "目前的 worker 版本不支援",
+  "personal_fleet_saved": "收集策略已儲存到 Hub",
+  "personal_fleet_collecting": "收集中",
+  "personal_fleet_sync_ok": "已完成",
+  "personal_fleet_sync_skipped": "已略過",
+  "personal_fleet_queued": "已排入佇列",
+  "personal_fleet_issued": "裝置已領取",
+  "personal_fleet_updated": "新版本已確認",
+  "personal_fleet_failed": "失敗",
+  "personal_fleet_rolled_back": "已還原",
+  "message_content_image_collection_paused": "收集已暫停，暫時無法載入原圖 · {name}",
+  "personal_never": "尚未回報",
+  "personal_stale": "簽到逾期",
+  "personal_recent": "最近可達",
+  "personal_waiting": "等待下次簽到",
+  "personal_report": "要求回報",
+  "personal_instance": "執行個體管理",
+  "personal_pages": "啟用的頁面",
+  "personal_apply": "套用",
+  "personal_devices": "裝置與更新",
+  "personal_uptime": "開機時間",
+  "personal_version": "目標版本",
+  "personal_update": "建立更新工作",
+  "nav_personal_desk": "個人會話",
+  "personal_desk_confirmed_hours": "{hours} 小時前確認",
+  "personal_desk_enable_providers": "在實例管理中啟用更多提供者…",
+  "personal_desk_all_providers": "全部提供者",
+  "personal_desk_all_devices": "全部裝置",
+  "personal_desk_recent": "最近",
+  "personal_desk_search": "搜尋對話",
+  "personal_desk_close_search": "關閉搜尋",
+  "personal_desk_load_more": "載入更多",
+  "personal_desk_filter": "排序與篩選",
+  "personal_desk_sort": "排序",
+  "personal_desk_sort_recent": "最近活動",
+  "personal_desk_sort_count": "對話數",
+  "personal_desk_sort_name": "名稱",
+  "personal_desk_load_older": "載入更早的訊息",
+  "personal_desk_clear_device": "顯示全部裝置",
+  "personal_desk_meta_messages": "{count} 則訊息",
+  "personal_desk_info": "對話資訊",
+  "personal_desk_cost": "費用",
+  "personal_desk_output_tokens": "輸出 tokens",
+  "personal_desk_peak_context": "峰值上下文",
+  "personal_desk_duration": "總用時",
+  "personal_desk_tool_calls": "工具呼叫",
+  "personal_desk_models": "模型",
+  "personal_desk_steps": "已處理 {count} 步",
+  "personal_desk_steps_duration": "已處理 {count} 步 · 用時 {duration}",
+  "personal_desk_readonly": "唯讀 · 在 {provider} 中繼續此對話",
+  "personal_desk_questions_outside_steps": "提問顯示在步驟外",
+  "personal_desk_question_title": "向你提問",
+  "personal_desk_question_recommended": "推薦",
+  "personal_desk_question_custom": "自訂回答：{answer}",
+  "personal_desk_question_unanswered": "未回答",
+  "personal_desk_goal_set": "設定目標：{goal}",
+  "personal_desk_goal_status": "目標狀態",
+  "personal_desk_goal_active": "進行中",
+  "personal_desk_goal_paused": "已暫停",
+  "personal_desk_goal_complete": "已完成",
+  "personal_disabled_page": "此頁面已停用。",
+  "personal_retry_policy": "重新讀取執行個體設定",
+  "personal_instance_description": "選擇這個實例顯示哪些頁面。",
+  "personal_devices_description": "查看裝置簽到狀況、要求回報，並建立升級任務。",
+  "personal_search_keywords_instance": "頁面 實例 啟用 停用 pages",
+  "personal_search_keywords_devices": "裝置 升級 版本 回報 開機 devices fleet update",
+  "personal_loading": "正在讀取實例設定…",
+  "personal_read_only": "此實例為唯讀，無法儲存變更。",
+  "personal_discard": "捨棄變更",
+  "personal_saving": "正在儲存…",
+  "personal_saved": "已儲存實例設定",
+  "personal_devices_loading": "正在讀取裝置…",
+  "personal_devices_section": "裝置",
+  "personal_devices_empty": "尚無裝置",
+  "personal_devices_empty_hint": "裝置首次簽到後會顯示在這裡。",
+  "personal_col_device": "裝置",
+  "personal_col_version": "已安裝版本",
+  "personal_col_contact": "最近簽到",
+  "personal_col_sync": "同步",
+  "personal_select_all": "選取所有裝置",
+  "personal_select_device": "選取 {name}",
+  "personal_selected_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countNumber = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "已選取 {countNumber} 台裝置",
+        "countPlural=other": "已選取 {countNumber} 台裝置"
+      }
+    }
+  ],
+  "personal_version_hint": "格式：v1.2.3",
+  "personal_uptime_days": "{days} 天 {hours} 小時",
+  "personal_uptime_hours": "{hours} 小時 {minutes} 分鐘",
+  "personal_uptime_minutes": "{minutes} 分鐘",
+  "personal_report_requested": "已要求回報",
+  "personal_update_queued": "已建立升級至 {version} 的任務",
+  "personal_batches": "最近的升級任務",
+  "personal_batches_empty": "尚無升級任務",
   "data_reclassify_session_preview_filtered_empty": "沒有可預覽的工作階段。自動工作階段已隱藏；使用篩選按鈕可將其包含在內。",
   "data_batch_saving_progress": [
     {
@@ -8,7 +119,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "正在儲存：{savedNumber}/{countNumber}…" }
+      "match": {
+        "*": "正在儲存：{savedNumber}/{countNumber}…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "工作樹前綴",
@@ -287,6 +400,18 @@
   "message_content_role_agent": "Agent",
   "message_content_role_teammate": "隊友",
   "message_content_role_user": "使用者",
+  "message_content_image": "圖片",
+  "message_content_load_image": "點擊載入圖片 · {name}",
+  "message_content_loading_image": "正在載入圖片 · {name}",
+  "message_content_image_unavailable": "圖片無法載入 · {name}",
+  "message_content_load_device_image": "點擊載入圖片 · {name} · {device}",
+  "message_content_image_offline": "來源裝置離線 · {name}",
+  "message_content_image_not_enrolled": "來源裝置尚未設定圖片分享 · {name}",
+  "message_content_image_not_found": "原始圖片已不存在 · {name}",
+  "message_content_image_not_allowed": "沒有讀取原始圖片的權限 · {name}",
+  "message_content_image_ambiguous": "無法判斷來源裝置 · {name}",
+  "message_content_image_busy": "來源裝置忙碌，請重試 · {name}",
+  "message_content_image_timeout": "來源裝置回應逾時 · {name}",
   "message_content_copy_message": "複製訊息",
   "message_content_copy_link": "複製訊息連結",
   "message_content_copied_message": "訊息已複製",
@@ -385,6 +510,7 @@
   "tool_block_image_open": "檢視原尺寸圖片",
   "tool_block_image_close": "關閉原尺寸圖片",
   "thinking_block_label": "思考",
+  "thinking_block_label_duration": "思考了 {duration}",
   "compact_boundary_title": "上下文窗口在此處被壓縮",
   "compact_boundary_label": "上下文已壓縮",
   "transcript_empty_messages": [
@@ -473,7 +599,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countLabel} 則使用者訊息" }
+      "match": {
+        "countPlural=other": "{countLabel} 則使用者訊息"
+      }
     }
   ],
   "sidebar_row_open_in_new_tab": "在新分頁開啟",
@@ -924,7 +1052,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個專案" }
+      "match": {
+        "countPlural=other": "{countNumber} 個專案"
+      }
     }
   ],
   "data_summary_sessions": [
@@ -935,7 +1065,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個會話" }
+      "match": {
+        "countPlural=other": "{countNumber} 個會話"
+      }
     }
   ],
   "data_summary_machines": [
@@ -946,7 +1078,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 台機器" }
+      "match": {
+        "countPlural=other": "{countNumber} 台機器"
+      }
     }
   ],
   "data_summary_folder_suggestions": [
@@ -957,7 +1091,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個資料夾建議" }
+      "match": {
+        "countPlural=other": "{countNumber} 個資料夾建議"
+      }
     }
   ],
   "data_summary_governed": [
@@ -968,7 +1104,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個會話受規則管理" }
+      "match": {
+        "countPlural=other": "{countNumber} 個會話受規則管理"
+      }
     }
   ],
   "data_selection_hint": "點選一個專案，然後按住 Shift 點選以選取一個範圍。",
@@ -980,7 +1118,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已選取 {countNumber} 個專案" }
+      "match": {
+        "countPlural=other": "已選取 {countNumber} 個專案"
+      }
     }
   ],
   "data_selection_clear": "清除",
@@ -993,7 +1133,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已選取 {countNumber} 個專案" }
+      "match": {
+        "countPlural=other": "已選取 {countNumber} 個專案"
+      }
     }
   ],
   "data_batch_label": "批次",
@@ -1011,7 +1153,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個資料夾" }
+      "match": {
+        "countPlural=other": "{countNumber} 個資料夾"
+      }
     }
   ],
   "data_batch_target_project": "將所選資料夾對應到",
@@ -1024,7 +1168,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "儲存 {countNumber} 項更正" }
+      "match": {
+        "countPlural=other": "儲存 {countNumber} 項更正"
+      }
     }
   ],
   "data_batch_partial_save": "已儲存 {saved}/{count} 項。",
@@ -1046,7 +1192,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 條已啟用的規則以此專案為目標" }
+      "match": {
+        "countPlural=other": "{countNumber} 條已啟用的規則以此專案為目標"
+      }
     }
   ],
   "data_recorded_original": "已記錄為規則的原始標籤",
@@ -1077,7 +1225,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個工作階段" }
+      "match": {
+        "countPlural=other": "{countNumber} 個工作階段"
+      }
     }
   ],
   "data_reclassify_cwd_unavailable": "此資料夾無法安全對應，因為它無法使用或代表檔案系統根目錄。",
@@ -1096,7 +1246,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "符合 {countNumber} 個工作階段" }
+      "match": {
+        "countPlural=other": "符合 {countNumber} 個工作階段"
+      }
     }
   ],
   "data_reclassify_sessions_changing": [
@@ -1107,7 +1259,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "將變更 {countNumber} 個工作階段" }
+      "match": {
+        "countPlural=other": "將變更 {countNumber} 個工作階段"
+      }
     }
   ],
   "data_reclassify_projects_affected": [
@@ -1118,7 +1272,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個項目" }
+      "match": {
+        "countPlural=other": "{countNumber} 個項目"
+      }
     }
   ],
   "data_reclassify_normalized_target": "將儲存為 {project}",
@@ -1131,7 +1287,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個工作階段" }
+      "match": {
+        "countPlural=other": "{countNumber} 個工作階段"
+      }
     }
   ],
   "data_reclassify_session_preview_count": [
@@ -2313,6 +2471,18 @@
   "appearance_on": "開",
   "appearance_off": "關",
   "appearance_zoom": "縮放",
+  "settings_fleet_embedded_images": "上傳 Fleet 內嵌圖片",
+  "settings_fleet_embedded_images_hint": "適用於受管裝置上的 Codex 和 Claude。關閉後，worker 會在上傳前移除內嵌圖片資料，保留原圖連結。下次簽到時生效。",
+  "personal_fleet_image_upgrade": "更新 worker 後可收集這些來源",
+  "personal_fleet_upload_ok": "已上傳至 Hub",
+  "personal_fleet_sync_unknown": "結果未知",
+  "personal_fleet_import_accepted": "Hub 已接收",
+  "personal_fleet_import_processing": "Hub 正在剖析",
+  "personal_fleet_import_queued": "Hub 已接收，等待解析",
+  "personal_fleet_import_awaiting_parent": "等待 fork 的父工作階段",
+  "personal_fleet_import_retrying": "Hub 正在重試解析",
+  "personal_fleet_import_failed": "Hub 解析失敗",
+  "personal_fleet_import_indexed": "Hub 已完成索引",
   "settings_tool_result_images": "工具結果圖片",
   "settings_tool_result_images_keep": "保留",
   "settings_tool_result_images_drop": "捨棄",
@@ -2505,7 +2675,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "+{countLabel} 次", "countPlural=other": "+{countLabel} 次" }
+      "match": {
+        "countPlural=one": "+{countLabel} 次",
+        "countPlural=other": "+{countLabel} 次"
+      }
     }
   ],
   "tool_sequences_calls_hidden_between": [
@@ -2955,7 +3128,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已產生 {countNumber} 份摘要" }
+      "match": {
+        "countPlural=other": "已產生 {countNumber} 份摘要"
+      }
     }
   ],
   "friction_build_nothing": "每個完整日期都已有摘要。",
@@ -3025,7 +3200,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已掃描 {countNumber} 個對話" }
+      "match": {
+        "countPlural=other": "已掃描 {countNumber} 個對話"
+      }
     }
   ],
   "friction_headline_title": "需要關注",
@@ -3040,7 +3217,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "出現 {countNumber} 次" }
+      "match": {
+        "countPlural=other": "出現 {countNumber} 次"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3051,7 +3230,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 個對話" }
+      "match": {
+        "countPlural=other": "{countNumber} 個對話"
+      }
     }
   ],
   "friction_pattern_first_seen": "首次出現於 {date}",
@@ -3072,7 +3253,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "中斷 {countNumber} 次" }
+      "match": {
+        "countPlural=other": "中斷 {countNumber} 次"
+      }
     }
   ],
   "friction_kind_correction": "糾正",
@@ -3138,7 +3321,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "文字片段", "countPlural=other": "文字片段" }
+      "match": {
+        "countPlural=one": "文字片段",
+        "countPlural=other": "文字片段"
+      }
     }
   ],
   "empty_archive_title": "尚無對話",

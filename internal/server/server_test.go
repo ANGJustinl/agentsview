@@ -4218,7 +4218,8 @@ if "%1"=="auth" if "%2"=="token" (
 )
 exit /b 1
 `), 0o644))
-		t.Setenv("PATH", binDir)
+		// cmd.exe can invoke system tools such as doskey before running gh.cmd.
+		t.Setenv("PATH", binDir+string(os.PathListSeparator)+filepath.Join(os.Getenv("SystemRoot"), "System32"))
 		return
 	}
 	ghPath := filepath.Join(binDir, "gh")

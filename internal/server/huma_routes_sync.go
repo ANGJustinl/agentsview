@@ -143,6 +143,7 @@ var runRemoteHostSync = func(
 		fullReason = remotesync.FullImportExplicit
 	}
 	return remotesync.RemoteSync{
+		EnabledProviders:        cfg.PersonalProviders,
 		Host:                    rh.Host,
 		Source:                  source,
 		Full:                    full,
@@ -1040,6 +1041,7 @@ func prepareRemoteHosts(
 			return nil, &remotesync.HostError{Host: host.Host, Operation: "configure", Err: err}
 		}
 		syncs = append(syncs, remotesync.RemoteSync{
+			EnabledProviders:        cfg.PersonalProviders,
 			Host:                    host.Host,
 			Source:                  source,
 			Full:                    true,

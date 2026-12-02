@@ -1116,6 +1116,10 @@ func (s *Store) GetActiveProjectLabels(ctx context.Context) ([]string, error) {
 	return labels, rows.Err()
 }
 
+func (s *Store) GetDeskFacets(ctx context.Context, agent, machine, project string) (db.DeskFacets, error) {
+	return db.CountDeskFacets(ctx, s.pg, s.sessionDialect(), agent, machine, project, nil)
+}
+
 // GetAgents returns distinct agent names with session counts.
 func (s *Store) GetAgents(
 	ctx context.Context,

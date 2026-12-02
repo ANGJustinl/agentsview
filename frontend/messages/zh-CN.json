@@ -1,4 +1,115 @@
 {
+  "personal_fleet_collection": "采集",
+  "personal_fleet_source_count": "已启用来源（{count}）",
+  "personal_fleet_paused": "已暂停",
+  "personal_fleet_applied": "设备已应用",
+  "personal_fleet_enable": "启用采集",
+  "personal_fleet_upgrade_required": "更新 worker 后才能应用采集设置。",
+  "personal_fleet_local_only": "不支持远程采集",
+  "personal_fleet_globally_disabled": "Hub 已全局禁用",
+  "personal_fleet_worker_unsupported": "当前 worker 版本不支持",
+  "personal_fleet_saved": "采集策略已保存到 Hub",
+  "personal_fleet_collecting": "采集中",
+  "personal_fleet_sync_ok": "已完成",
+  "personal_fleet_sync_skipped": "已跳过",
+  "personal_fleet_queued": "已排队",
+  "personal_fleet_issued": "设备已领取",
+  "personal_fleet_updated": "新版本已确认",
+  "personal_fleet_failed": "失败",
+  "personal_fleet_rolled_back": "已回退",
+  "message_content_image_collection_paused": "采集已暂停，暂时无法加载原图 · {name}",
+  "personal_never": "尚未上报",
+  "personal_stale": "签到过期",
+  "personal_recent": "最近可达",
+  "personal_waiting": "等待下次签到",
+  "personal_report": "请求上报",
+  "personal_instance": "实例管理",
+  "personal_pages": "启用的页面",
+  "personal_apply": "应用",
+  "personal_devices": "设备与更新",
+  "personal_uptime": "开机时长",
+  "personal_version": "目标版本",
+  "personal_update": "创建升级任务",
+  "nav_personal_desk": "个人会话",
+  "personal_desk_confirmed_hours": "{hours} 小时前确认",
+  "personal_desk_enable_providers": "在实例管理中启用更多提供商…",
+  "personal_desk_all_providers": "全部提供商",
+  "personal_desk_all_devices": "全部设备",
+  "personal_desk_recent": "最近",
+  "personal_desk_search": "搜索会话",
+  "personal_desk_close_search": "关闭搜索",
+  "personal_desk_load_more": "加载更多",
+  "personal_desk_filter": "排序与筛选",
+  "personal_desk_sort": "排序",
+  "personal_desk_sort_recent": "最近活动",
+  "personal_desk_sort_count": "会话数",
+  "personal_desk_sort_name": "名称",
+  "personal_desk_load_older": "加载更早的消息",
+  "personal_desk_clear_device": "显示全部设备",
+  "personal_desk_meta_messages": "{count} 条消息",
+  "personal_desk_info": "会话信息",
+  "personal_desk_cost": "费用",
+  "personal_desk_output_tokens": "输出 tokens",
+  "personal_desk_peak_context": "峰值上下文",
+  "personal_desk_duration": "总用时",
+  "personal_desk_tool_calls": "工具调用",
+  "personal_desk_models": "模型",
+  "personal_desk_steps": "已处理 {count} 步",
+  "personal_desk_steps_duration": "已处理 {count} 步 · 用时 {duration}",
+  "personal_desk_readonly": "只读 · 在 {provider} 中继续此会话",
+  "personal_desk_questions_outside_steps": "提问显示在步骤外",
+  "personal_desk_question_title": "向你提问",
+  "personal_desk_question_recommended": "推荐",
+  "personal_desk_question_custom": "自定义回答：{answer}",
+  "personal_desk_question_unanswered": "未回答",
+  "personal_desk_goal_set": "设定目标：{goal}",
+  "personal_desk_goal_status": "目标状态",
+  "personal_desk_goal_active": "进行中",
+  "personal_desk_goal_paused": "已暂停",
+  "personal_desk_goal_complete": "已完成",
+  "personal_disabled_page": "此页面已停用。",
+  "personal_retry_policy": "重新读取实例设置",
+  "personal_instance_description": "选择这个实例显示哪些页面。",
+  "personal_devices_description": "查看设备签到情况，请求上报，并创建升级任务。",
+  "personal_search_keywords_instance": "页面 实例 启用 停用 pages",
+  "personal_search_keywords_devices": "设备 升级 版本 上报 开机 devices fleet update",
+  "personal_loading": "正在读取实例设置…",
+  "personal_read_only": "当前实例为只读，无法保存更改。",
+  "personal_discard": "放弃更改",
+  "personal_saving": "正在保存…",
+  "personal_saved": "实例设置已保存",
+  "personal_devices_loading": "正在读取设备…",
+  "personal_devices_section": "设备",
+  "personal_devices_empty": "暂无设备",
+  "personal_devices_empty_hint": "设备首次签到后会显示在这里。",
+  "personal_col_device": "设备",
+  "personal_col_version": "已安装版本",
+  "personal_col_contact": "最近签到",
+  "personal_col_sync": "同步",
+  "personal_select_all": "选择全部设备",
+  "personal_select_device": "选择 {name}",
+  "personal_selected_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countNumber = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "已选 {countNumber} 台设备",
+        "countPlural=other": "已选 {countNumber} 台设备"
+      }
+    }
+  ],
+  "personal_version_hint": "格式：v1.2.3",
+  "personal_uptime_days": "{days} 天 {hours} 小时",
+  "personal_uptime_hours": "{hours} 小时 {minutes} 分钟",
+  "personal_uptime_minutes": "{minutes} 分钟",
+  "personal_report_requested": "已请求上报",
+  "personal_update_queued": "已创建升级到 {version} 的任务",
+  "personal_batches": "最近的升级任务",
+  "personal_batches_empty": "还没有升级任务",
   "data_reclassify_session_preview_filtered_empty": "没有可预览的会话。自动会话已隐藏；使用筛选按钮可将其包含在内。",
   "data_batch_saving_progress": [
     {
@@ -8,7 +119,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "正在保存：{savedNumber}/{countNumber}…" }
+      "match": {
+        "*": "正在保存：{savedNumber}/{countNumber}…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "工作树前缀",
@@ -287,6 +400,18 @@
   "message_content_role_agent": "Agent",
   "message_content_role_teammate": "队友",
   "message_content_role_user": "用户",
+  "message_content_image": "图片",
+  "message_content_load_image": "点击加载图片 · {name}",
+  "message_content_loading_image": "正在加载图片 · {name}",
+  "message_content_image_unavailable": "图片无法加载 · {name}",
+  "message_content_load_device_image": "点击加载图片 · {name} · {device}",
+  "message_content_image_offline": "来源设备离线 · {name}",
+  "message_content_image_not_enrolled": "来源设备尚未接入取图 · {name}",
+  "message_content_image_not_found": "原图已不存在 · {name}",
+  "message_content_image_not_allowed": "没有读取原图的权限 · {name}",
+  "message_content_image_ambiguous": "无法确定来源设备 · {name}",
+  "message_content_image_busy": "来源设备忙，请重试 · {name}",
+  "message_content_image_timeout": "来源设备响应超时 · {name}",
   "message_content_copy_message": "复制消息",
   "message_content_copy_link": "复制消息链接",
   "message_content_copied_message": "消息已复制",
@@ -385,6 +510,7 @@
   "tool_block_image_open": "查看原尺寸图片",
   "tool_block_image_close": "关闭原尺寸图片",
   "thinking_block_label": "思考",
+  "thinking_block_label_duration": "思考了 {duration}",
   "compact_boundary_title": "上下文窗口在此处被压缩",
   "compact_boundary_label": "上下文已压缩",
   "transcript_empty_messages": [
@@ -473,7 +599,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countLabel} 条用户消息" }
+      "match": {
+        "countPlural=other": "{countLabel} 条用户消息"
+      }
     }
   ],
   "sidebar_row_open_in_new_tab": "在新标签页打开",
@@ -924,7 +1052,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个项目" }
+      "match": {
+        "countPlural=other": "{countNumber} 个项目"
+      }
     }
   ],
   "data_summary_sessions": [
@@ -935,7 +1065,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "{countNumber} 个会话"
+      }
     }
   ],
   "data_summary_machines": [
@@ -946,7 +1078,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 台机器" }
+      "match": {
+        "countPlural=other": "{countNumber} 台机器"
+      }
     }
   ],
   "data_summary_folder_suggestions": [
@@ -957,7 +1091,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个文件夹建议" }
+      "match": {
+        "countPlural=other": "{countNumber} 个文件夹建议"
+      }
     }
   ],
   "data_summary_governed": [
@@ -968,7 +1104,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个会话受规则管理" }
+      "match": {
+        "countPlural=other": "{countNumber} 个会话受规则管理"
+      }
     }
   ],
   "data_selection_hint": "点击一个项目，然后按住 Shift 点击以选择一个范围。",
@@ -980,7 +1118,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已选择 {countNumber} 个项目" }
+      "match": {
+        "countPlural=other": "已选择 {countNumber} 个项目"
+      }
     }
   ],
   "data_selection_clear": "清除",
@@ -993,7 +1133,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已选择 {countNumber} 个项目" }
+      "match": {
+        "countPlural=other": "已选择 {countNumber} 个项目"
+      }
     }
   ],
   "data_batch_label": "批量",
@@ -1011,7 +1153,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个文件夹" }
+      "match": {
+        "countPlural=other": "{countNumber} 个文件夹"
+      }
     }
   ],
   "data_batch_target_project": "将所选文件夹映射到",
@@ -1024,7 +1168,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "保存 {countNumber} 项更正" }
+      "match": {
+        "countPlural=other": "保存 {countNumber} 项更正"
+      }
     }
   ],
   "data_batch_partial_save": "已保存 {saved}/{count} 项。",
@@ -1046,7 +1192,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 条已启用的规则以此项目为目标" }
+      "match": {
+        "countPlural=other": "{countNumber} 条已启用的规则以此项目为目标"
+      }
     }
   ],
   "data_recorded_original": "已记录为规则的原始标签",
@@ -1077,7 +1225,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "{countNumber} 个会话"
+      }
     }
   ],
   "data_reclassify_cwd_unavailable": "此文件夹无法安全映射，因为它不可用或表示文件系统根目录。",
@@ -1096,7 +1246,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "匹配 {countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "匹配 {countNumber} 个会话"
+      }
     }
   ],
   "data_reclassify_sessions_changing": [
@@ -1107,7 +1259,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "将更改 {countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "将更改 {countNumber} 个会话"
+      }
     }
   ],
   "data_reclassify_projects_affected": [
@@ -1118,7 +1272,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个项目" }
+      "match": {
+        "countPlural=other": "{countNumber} 个项目"
+      }
     }
   ],
   "data_reclassify_normalized_target": "将保存为 {project}",
@@ -1131,7 +1287,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "{countNumber} 个会话"
+      }
     }
   ],
   "data_reclassify_session_preview_count": [
@@ -2313,6 +2471,18 @@
   "appearance_on": "开",
   "appearance_off": "关",
   "appearance_zoom": "缩放",
+  "settings_fleet_embedded_images": "上传 Fleet 内嵌图片",
+  "settings_fleet_embedded_images_hint": "适用于受管设备上的 Codex 和 Claude。关闭后，worker 会在上传前移除内嵌图片数据，保留原图链接。下次签到生效。",
+  "personal_fleet_image_upgrade": "更新 worker 后可采集这些来源",
+  "personal_fleet_upload_ok": "已上传到 Hub",
+  "personal_fleet_sync_unknown": "结果未知",
+  "personal_fleet_import_accepted": "Hub 已接收",
+  "personal_fleet_import_processing": "Hub 正在解析",
+  "personal_fleet_import_queued": "Hub 已接收，等待解析",
+  "personal_fleet_import_awaiting_parent": "等待 fork 的父会话",
+  "personal_fleet_import_retrying": "Hub 正在重试解析",
+  "personal_fleet_import_failed": "Hub 解析失败",
+  "personal_fleet_import_indexed": "Hub 已完成索引",
   "settings_tool_result_images": "工具结果图片",
   "settings_tool_result_images_keep": "保留",
   "settings_tool_result_images_drop": "丢弃",
@@ -2451,7 +2621,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{countLabel} 字节", "countPlural=other": "{countLabel} 字节" }
+      "match": {
+        "countPlural=one": "{countLabel} 字节",
+        "countPlural=other": "{countLabel} 字节"
+      }
     }
   ],
   "tool_sequences_result": "结果",
@@ -2502,7 +2675,10 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "+{countLabel} 次", "countPlural=other": "+{countLabel} 次" }
+      "match": {
+        "countPlural=one": "+{countLabel} 次",
+        "countPlural=other": "+{countLabel} 次"
+      }
     }
   ],
   "tool_sequences_calls_hidden_between": [
@@ -2952,7 +3128,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已生成 {countNumber} 份摘要" }
+      "match": {
+        "countPlural=other": "已生成 {countNumber} 份摘要"
+      }
     }
   ],
   "friction_build_nothing": "每个完整日期都已有摘要。",
@@ -3022,7 +3200,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "已扫描 {countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "已扫描 {countNumber} 个会话"
+      }
     }
   ],
   "friction_headline_title": "需要关注",
@@ -3037,7 +3217,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "出现 {countNumber} 次" }
+      "match": {
+        "countPlural=other": "出现 {countNumber} 次"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3048,7 +3230,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber} 个会话" }
+      "match": {
+        "countPlural=other": "{countNumber} 个会话"
+      }
     }
   ],
   "friction_pattern_first_seen": "首次出现于 {date}",
@@ -3069,7 +3253,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "中断 {countNumber} 次" }
+      "match": {
+        "countPlural=other": "中断 {countNumber} 次"
+      }
     }
   ],
   "friction_kind_correction": "纠正",
@@ -3135,7 +3321,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "文本片段", "countPlural=other": "文本片段" }
+      "match": {
+        "countPlural=one": "文本片段",
+        "countPlural=other": "文本片段"
+      }
     }
   ],
   "empty_archive_title": "暂无会话",

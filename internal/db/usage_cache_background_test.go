@@ -319,6 +319,45 @@ func TestUsageCacheBackfillObserverAttachesToActivePass(t *testing.T) {
 	require.NoError(t, database.WaitUsageCacheBackfill(t.Context()))
 }
 
+func TestPersonalDisableDrainsActiveUsageAndBlocksRewarm(t *testing.T) {
+	database := testDB(t)
+	insertSession(t, database, "inflight", "project")
+	started, release, stopped := make(chan struct{}), make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	unblock := func() { once.Do(func() { close(release) }) }
+	defer unblock()
+	snapshot, err := database.captureUsageQuery(t.Context(), UsageFilter{}, usageQueryKindToken)
+	require.NoError(t, err)
+	cache, err := database.usageCache.Generation(t.Context(), snapshot.DatabaseID)
+	require.NoError(t, err)
+	var passes atomic.Int32
+	database.SetUsageCacheBackfillStarted(func() { passes.Add(1) })
+	cache.fill.observer.beforeExtract = func([]usageSourceVersion) { close(started); <-release }
+	require.NoError(t, database.StartUsageCacheBackfill(t.Context()))
+	select {
+	case <-started:
+	case <-time.After(10 * time.Second):
+		t.Fatal("backfill did not start")
+	}
+	require.NoError(t, database.RewarmUsageCache())
+	go func() { database.DisableUsageCacheBackfill(); close(stopped) }()
+	require.Eventually(t, func() bool { return !database.isUsageBackfillEnabled() }, 5*time.Second, time.Millisecond)
+	select {
+	case <-stopped:
+		t.Fatal("reported stopped before extract drained")
+	default:
+	}
+	unblock()
+	select {
+	case <-stopped:
+	case <-time.After(10 * time.Second):
+		t.Fatal("backfill did not drain")
+	}
+	require.NoError(t, database.restartUsageCacheBackfillIfEnabled())
+	require.NoError(t, database.RewarmUsageCache())
+	require.EqualValues(t, 1, passes.Load())
+}
+
 func TestUsageCacheBackfillSweepsHardDeletionTombstones(t *testing.T) {
 	database := testDB(t)
 	insertSession(t, database, "deleted", "project", func(session *Session) {

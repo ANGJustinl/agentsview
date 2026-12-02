@@ -1,7 +1,7 @@
 <!-- ABOUTME: Renders a collapsible tool call block with metadata tags and content. -->
 <!-- ABOUTME: Supports Task tool calls with inline subagent conversation expansion. -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { getContext, onDestroy } from "svelte";
   import type { DbToolCall as ToolCall } from "../../api/generated/index.js";
   import DocbankMatches from "./DocbankMatches.svelte";
   import SubagentInline from "./SubagentInline.svelte";
@@ -20,6 +20,7 @@
   import { summarizeToolCall, summarizeToolCallPath } from "../../utils/tool-summary.js";
   import { CopyButton, overlayScrollbars, SegmentedControl, type SegmentedControlOption } from "@kenn-io/kit-ui";
   import { loadAssetImages, renderMarkdown } from "../../utils/markdown.js";
+  import { sessionImageLabel, sourceImageDeviceKey } from "../../utils/session-images.js";
   import {
     displayFormattedToolResult,
     displayToolResult,
@@ -46,6 +47,7 @@
   let { sessionId = "", ordinal = 0, content, label, toolCall, searchScope, durationLabel,
     isSlow = false, isRunning = false,
     inGroup = false }: Props = $props();
+  const deskImageDevice = getContext<(() => string) | undefined>(sourceImageDeviceKey);
   let userCollapsed = $state(true);
   let userOutputCollapsed = $state(true);
   let userHistoryCollapsed = $state(true);
@@ -97,7 +99,7 @@
     displayFormattedToolResult(toolCall?.result_content ?? ""),
   );
 
-  let imageSources = $derived(toolResultImageSources(toolCall?.result_content ?? ""));
+  let imageSources = $derived(toolCall?.source_image_url ? [] : toolResultImageSources(toolCall?.result_content ?? ""));
   // A generated image is the call's whole point, so it stays in view while
   // the block is collapsed; other tools show their images when expanded.
   let showImages = $derived(imageSources.length > 0
@@ -115,6 +117,10 @@
     return `${last.status}: ${displayToolResultPreview(stored).split("\n")[0]}`.slice(0, 100);
   });
   let inputParams = $derived(parseToolInput(toolCall?.input_json).params);
+  let originalName = $derived.by(() => {
+    const path = inputParams?.file_path ?? inputParams?.path;
+    return (typeof path === "string" && path.split(/[\\/]/).pop()) || m.message_content_image();
+  });
   let imageAlt = $derived.by(() => {
     const prompt = inputParams?.revisedPrompt ?? inputParams?.revised_prompt;
     return typeof prompt === "string" && prompt.trim() ? prompt : m.tool_block_image_alt();
@@ -235,6 +241,15 @@
   </div>
   {#if showImages}<ToolResultImages sources={imageSources} alt={imageAlt} />{/if}
   {#if !collapsed}
+    {#if toolCall?.source_image_url}
+      {#key toolCall.source_image_url}
+        <div class="tool-content formatted-output"
+          use:loadAssetImages={{ content: toolCall.source_image_url, sessionId, ordinal, device: deskImageDevice?.() }}>
+          <button type="button" class="asset-image-load" data-session-image={toolCall.source_image_url}
+            data-asset-name={originalName} aria-live="polite">{sessionImageLabel(originalName, deskImageDevice?.())}</button>
+        </div>
+      {/key}
+    {/if}
     {#if metaTags}
       <div class="tool-meta" class:diff-strip={isDiff && !!fallbackContent && !taskPrompt}>
         {#each metaTags as { label: metaLabel, value, displayValue }, tagIndex}

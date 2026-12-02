@@ -176,6 +176,13 @@ save a changed policy, click **Restart now** in the notice to apply it.
 
 ![Tool-result image policy in Settings](/docs/assets/generated/screenshots/settings-archive-content.png)
 
+For Codex and Claude user attachments, sync records the original file path.
+Clicking the attachment reads the current PNG, JPEG, WebP, or GIF from the
+source machine, up to 16 MiB per file. Images supplied only as embedded data
+appear as text placeholders. Enrolled devices can serve their own originals
+through the [on-demand image worker](personal-instance.md#serve-original-images-when-a-reader-clicks).
+An offline device and a missing original have separate reader statuses.
+
 ## Installation Identity
 
 Local sessions use a random installation ID saved in `telemetry-install-id`
@@ -2884,9 +2891,8 @@ headers and redirects are refused.
 
 Lookup covers retained tool-result images (including offloaded assets), inline
 OpenCode `file.uri` payloads such as PDF and text files, and Markdown `asset://`
-images in message text. Claude pasted images are not covered yet, and native
-Codex attachments and files handled by tools need exact bytes in the archive
-(paths and references alone are not covered).
+images in message text. Lookup requires exact bytes in the archive. Codex and
+Claude path-only attachments do not participate.
 
 Only SHA-256 digests leave your machine. Docbank file names, paths, and trash
 entries return with the results, so anyone who can read sessions on this server

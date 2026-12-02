@@ -1166,6 +1166,8 @@ type sessionSourceConfig struct {
 //
 //nolint:recvcheck // Value encoding and pointer decoding intentionally implement distinct interfaces.
 type Config struct {
+	PersonalPages     []string `json:"-" toml:"-"`
+	PersonalProviders []string `json:"-" toml:"-"`
 	// CodexCloud is the [agents.codex-cloud] table, read from config.toml
 	// only.
 	CodexCloud CodexCloudConfig `json:"-" toml:"-"`
@@ -1253,6 +1255,7 @@ type Config struct {
 
 	ResultContentBlockedCategories []string         `json:"result_content_blocked_categories,omitempty" toml:"result_content_blocked_categories"`
 	ToolResultImages               ToolResultImages `json:"tool_result_images,omitempty" toml:"tool_result_images"`
+	FleetUploadEmbeddedImages      bool             `json:"fleet_upload_embedded_images,omitempty" toml:"fleet_upload_embedded_images"`
 
 	// SyncIncludeCwdPrefixes, when non-empty, restricts local session
 	// ingestion to sessions whose working directory equals one of the
@@ -1858,6 +1861,16 @@ func LoadReadOnlyAt(dataDir string) (Config, error) {
 }
 
 func loadReadOnlyFor(scope ValidationScope, dataDir string) (Config, error) {
+	return loadReadOnlySources(scope, dataDir, nil)
+}
+
+// LoadFleetSources loads the worker's local source configuration after Hub
+// policy is known. Unselected roots are pruned before path normalization.
+func LoadFleetSources(providers []string) (Config, error) {
+	return loadReadOnlySources(0, "", append([]string{}, providers...))
+}
+
+func loadReadOnlySources(scope ValidationScope, dataDir string, fleetProviders []string) (Config, error) {
 	cfg, err := Default()
 	if err != nil {
 		return cfg, err
@@ -1881,6 +1894,25 @@ func loadReadOnlyFor(scope ValidationScope, dataDir string) (Config, error) {
 	}
 	if err := cfg.readInstallationID(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return cfg, fmt.Errorf("reading installation identity: %w", err)
+	}
+	if fleetProviders != nil {
+		// Local archive switches do not control this separately enrolled
+		// collector. Its only selection is the current Hub assignment.
+		cfg.DisabledAgents = nil
+		for _, def := range parser.Registry {
+			if !slices.Contains(fleetProviders, string(def.Type)) {
+				// Restricted roots remain available as lexical exclusions
+				// for overlapping settings on sources the user did enable.
+				if !def.RemoteSyncExcluded {
+					delete(cfg.AgentDirs, def.Type)
+				}
+				delete(cfg.agentHomes, def.Type)
+				cfg.DisabledAgents = append(cfg.DisabledAgents, def.Type)
+			}
+		}
+		cfg.sessionSourceConfigs = slices.DeleteFunc(cfg.sessionSourceConfigs, func(source sessionSourceConfig) bool {
+			return !slices.Contains(fleetProviders, strings.ToLower(strings.TrimSpace(string(source.Agent))))
+		})
 	}
 	if err := finalize(&cfg); err != nil {
 		return cfg, err
@@ -1956,7 +1988,7 @@ func (c *Config) loadFileWithMigration(migrate bool) error {
 	path := c.configPath()
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		if migrate {
-			return nil
+			return c.SaveSettings(map[string]any{"personal_providers": []string{}, "disabled_agents": DisabledOutside(nil)})
 		}
 		return c.loadLegacyJSONReadOnly()
 	} else if err != nil {
@@ -2073,10 +2105,13 @@ func (c *Config) applyConfigTOML(data string) error {
 		Proxy                          ProxyConfig            `toml:"proxy"`
 		WatchExcludePatterns           []string               `toml:"watch_exclude_patterns"`
 		DisabledAgents                 []string               `toml:"disabled_agents"`
+		PersonalPages                  []string               `toml:"personal_pages"`
+		EnabledProviders               []string               `toml:"personal_providers"`
 		SyncIncludeCwdPrefixes         []string               `toml:"sync_include_cwd_prefixes"`
 		ScanProtectedPaths             bool                   `toml:"scan_protected_paths"`
 		ResultContentBlockedCategories []string               `toml:"result_content_blocked_categories"`
 		ToolResultImages               string                 `toml:"tool_result_images"`
+		FleetUploadEmbeddedImages      bool                   `toml:"fleet_upload_embedded_images"`
 		Terminal                       TerminalConfig         `toml:"terminal"`
 		AuthToken                      string                 `toml:"auth_token"`
 		RequireAuth                    bool                   `toml:"require_auth"`
@@ -2220,6 +2255,22 @@ func (c *Config) applyConfigTOML(data string) error {
 		}
 		c.DisabledAgents = disabled
 	}
+	if meta.IsDefined("personal_pages") {
+		c.PersonalPages = append([]string{}, file.PersonalPages...)
+	}
+	if meta.IsDefined("personal_providers") {
+		c.PersonalProviders = append([]string{}, file.EnabledProviders...)
+		c.DisabledAgents = DisabledOutside(file.EnabledProviders)
+	} else if len(file.SessionSources) > 0 {
+		var enabled []string
+		for _, source := range file.SessionSources {
+			if !slices.Contains(c.DisabledAgents, parser.AgentType(source.Agent)) {
+				enabled = append(enabled, source.Agent)
+			}
+		}
+		c.DisabledAgents = DisabledOutside(enabled)
+		c.PersonalProviders = append([]string{}, enabled...)
+	}
 	if file.SyncIncludeCwdPrefixes != nil {
 		c.SyncIncludeCwdPrefixes = file.SyncIncludeCwdPrefixes
 	}
@@ -2229,6 +2280,7 @@ func (c *Config) applyConfigTOML(data string) error {
 	if file.ResultContentBlockedCategories != nil {
 		c.ResultContentBlockedCategories = file.ResultContentBlockedCategories
 	}
+	c.FleetUploadEmbeddedImages = file.FleetUploadEmbeddedImages
 	if meta.IsDefined("tool_result_images") {
 		policy, err := ParseToolResultImages(file.ToolResultImages)
 		if err != nil {
@@ -4093,6 +4145,15 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 			return err
 		}
 		patch["disabled_agents"] = normalized
+		if _, explicit := patch["personal_providers"]; !explicit {
+			enabled := []string{}
+			for _, def := range parser.Registry {
+				if (def.FileBased || def.EnvVar != "") && !slices.Contains(normalized, def.Type) {
+					enabled = append(enabled, string(def.Type))
+				}
+			}
+			patch["personal_providers"] = enabled
+		}
 	}
 	var agentHomes map[parser.AgentType][]string
 	if value, ok := patch["agent_homes"]; ok {
@@ -4143,6 +4204,12 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 		}
 
 		// Update in-memory config for known keys.
+		if providers, ok := patch["personal_providers"].([]string); ok {
+			c.PersonalProviders = append([]string{}, providers...)
+		}
+		if pages, ok := patch["personal_pages"].([]string); ok {
+			c.PersonalPages = append([]string{}, pages...)
+		}
 		if v, ok := patch["terminal"]; ok {
 			if tc, ok := v.(TerminalConfig); ok {
 				c.Terminal = tc
@@ -4183,6 +4250,9 @@ func (c *Config) SaveSettings(patch map[string]any) error {
 			if zoom, ok := v.(ZoomLevel); ok {
 				c.ZoomLevel = new(zoom)
 			}
+		}
+		if enabled, ok := patch["fleet_upload_embedded_images"].(bool); ok {
+			c.FleetUploadEmbeddedImages = enabled
 		}
 		if v, ok := patch["tool_result_images"]; ok {
 			if policy, ok := v.(ToolResultImages); ok {

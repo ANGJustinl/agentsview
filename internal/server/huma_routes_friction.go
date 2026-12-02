@@ -580,6 +580,11 @@ func (s *Server) humaRunFrictionReview(
 	if runner == nil {
 		return nil, apiError(http.StatusServiceUnavailable, "friction review is not enabled")
 	}
+	ctx, finish, allowed := s.beginFrictionWork(ctx, false)
+	if !allowed {
+		return nil, apiError(http.StatusNotFound, "feature disabled")
+	}
+	defer finish()
 	req := review.RunRequest{Date: in.Body.Date, Rebuild: in.Body.Rebuild, DryRun: in.Body.DryRun}
 	out := []frictionRunReport{}
 	var decodeErr error

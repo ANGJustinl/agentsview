@@ -11,7 +11,9 @@ import {
 import DOMPurify from "dompurify";
 import { LRUCache } from "./cache.js";
 import { escapeHtml as escapeHTML } from "@kenn-io/kit-ui";
-import { AssetsService } from "../api/generated/index.js";
+import { AssetsService, SessionsService } from "../api/generated/index.js";
+import { imageFailure, sessionImageCoordinates, sessionImageLabel, type ImageMessage } from "./session-images.js";
+import { m } from "../i18n/index.js";
 
 const KNOWN_HTML_TAGS = new Set([
   "a",
@@ -765,6 +767,21 @@ function createParser(renderUnknownXmlBlocksAsPreformatted: boolean): Marked {
   });
 
   instance.use({
+    renderer: {
+      image({ href, text, title }) {
+        const reference = getAssetReference(href);
+        if (
+          title !== "agentsview:click-to-load" ||
+          !reference ||
+          !/^[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(reference)
+        )
+          return false;
+
+        const name = text || m.message_content_image();
+        const label = m.message_content_load_image({ name });
+        return `<button type="button" class="asset-image-load" data-asset-image="${reference}" data-asset-name="${escapeHTML(name)}">${escapeHTML(label)}</button>`;
+      },
+    },
     extensions: [
       ...(renderUnknownXmlBlocksAsPreformatted ? [unknownXmlBlockExtension()] : []),
       bashWrapperExtension("bashInput", "bash-input", "!", "shell"),
@@ -813,11 +830,76 @@ function getAssetReference(src: string | null): string | undefined {
   }
 }
 
-export function loadAssetImages(node: HTMLElement, _content = "") {
+export function loadAssetImages(node: HTMLElement, input: string | ImageMessage = "") {
   let destroyed = false;
   const blobURLs = new Set<string>();
+  let requests = new AbortController();
+  const opened = new Map<HTMLImageElement, HTMLButtonElement>();
+
+  function prepareLinks() {
+    if (typeof input === "string") return;
+    for (const anchor of node.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      const href = anchor.getAttribute("href")!;
+      if (!sessionImageCoordinates(href, input)) continue;
+      const name = anchor.textContent?.trim() || m.message_content_image();
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "asset-image-load";
+      button.dataset.sessionImage = href;
+      button.dataset.assetName = name;
+      button.setAttribute("aria-live", "polite");
+      button.textContent = sessionImageLabel(name, input.device);
+      anchor.replaceWith(button);
+    }
+  }
+
+  async function loadOnClick(event: MouseEvent): Promise<void> {
+    const button = event.target;
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    const filename = button.dataset.assetImage;
+    const name = button.dataset.assetName;
+    const source = typeof input !== "string" && button.dataset.sessionImage
+      ? sessionImageCoordinates(button.dataset.sessionImage, input)
+      : null;
+    if (!name || (!source && (!filename || !/^[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(filename)))) return;
+
+    const { signal } = requests;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = m.message_content_loading_image({ name });
+    try {
+      const options = { cache: "no-store", signal } as const;
+      const response = source
+        ? await SessionsService.getApiV1SessionsByIdMessagesByOrdinalImagesByIndex(source, options)
+        : await AssetsService.getApiV1AssetsByFilename({ filename: filename! }, options);
+      const blob = await response.blob();
+      if (signal.aborted || !node.contains(button)) return;
+      const url = URL.createObjectURL(blob);
+      blobURLs.add(url);
+      const image = document.createElement("img");
+      image.alt = name;
+      image.src = url;
+      opened.set(image, button);
+      button.hidden = true;
+      button.after(image);
+    } catch (err) {
+      if (!signal.aborted && node.contains(button)) {
+        button.textContent = imageFailure(err, name);
+        button.dataset.imageFailed = "true";
+      }
+    } finally {
+      if (!signal.aborted) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  node.addEventListener("click", loadOnClick);
 
   async function load(): Promise<void> {
+    prepareLinks();
+    const { signal } = requests;
     const images = [...node.querySelectorAll<HTMLImageElement>("img")];
     await Promise.all(
       images.map(async (image) => {
@@ -830,9 +912,9 @@ export function loadAssetImages(node: HTMLElement, _content = "") {
             filename: reference.startsWith("asset://")
               ? reference.slice("asset://".length)
               : reference,
-          });
+          }, { signal });
           const blobURL = URL.createObjectURL(await response.blob());
-          if (destroyed || !node.contains(image)) {
+          if (signal.aborted || !node.contains(image)) {
             URL.revokeObjectURL(blobURL);
             return;
           }
@@ -845,16 +927,44 @@ export function loadAssetImages(node: HTMLElement, _content = "") {
     );
   }
 
-  void load();
+  // Svelte may update {@html} in the same turn as the action parameter.
+  function refresh() {
+    queueMicrotask(() => { if (!destroyed) void load(); });
+  }
+  function release() {
+    requests.abort();
+    for (const [image, button] of opened) {
+      image.remove();
+      button.hidden = false;
+    }
+    opened.clear();
+    for (const url of blobURLs) URL.revokeObjectURL(url);
+    blobURLs.clear();
+  }
+  refresh();
 
   return {
-    update() {
-      void load();
+    update(next: string | ImageMessage) {
+      const same = typeof input !== "string" && typeof next !== "string" &&
+        input.sessionId === next.sessionId && input.ordinal === next.ordinal && input.content === next.content;
+      if (!same && input !== next) {
+        release();
+        requests = new AbortController();
+      }
+      input = next;
+      if (typeof next !== "string") {
+        for (const button of node.querySelectorAll<HTMLButtonElement>("button[data-session-image]")) {
+          if (!button.disabled && !button.hidden && !button.dataset.imageFailed) {
+            button.textContent = sessionImageLabel(button.dataset.assetName!, next.device);
+          }
+        }
+      }
+      refresh();
     },
     destroy() {
       destroyed = true;
-      for (const blobURL of blobURLs) URL.revokeObjectURL(blobURL);
-      blobURLs.clear();
+      node.removeEventListener("click", loadOnClick);
+      release();
     },
   };
 }

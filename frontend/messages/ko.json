@@ -1,4 +1,115 @@
 {
+  "personal_fleet_collection": "수집",
+  "personal_fleet_source_count": "활성화된 소스 ({count})",
+  "personal_fleet_paused": "일시 중지",
+  "personal_fleet_applied": "기기에 적용됨",
+  "personal_fleet_enable": "수집 활성화",
+  "personal_fleet_upgrade_required": "수집 설정을 적용하려면 worker를 업데이트하세요.",
+  "personal_fleet_local_only": "원격 수집을 지원하지 않음",
+  "personal_fleet_globally_disabled": "Hub에서 비활성화됨",
+  "personal_fleet_worker_unsupported": "이 worker 버전에서 지원하지 않음",
+  "personal_fleet_saved": "수집 정책을 Hub에 저장했습니다",
+  "personal_fleet_collecting": "수집 중",
+  "personal_fleet_sync_ok": "완료",
+  "personal_fleet_sync_skipped": "건너뜀",
+  "personal_fleet_queued": "대기열에 추가됨",
+  "personal_fleet_issued": "기기에서 요청을 받음",
+  "personal_fleet_updated": "새 버전 확인됨",
+  "personal_fleet_failed": "실패",
+  "personal_fleet_rolled_back": "이전 버전으로 복원됨",
+  "message_content_image_collection_paused": "수집이 일시 중지되어 원본 이미지를 열 수 없습니다 · {name}",
+  "personal_never": "보고 없음",
+  "personal_stale": "체크인 지연",
+  "personal_recent": "최근 연결",
+  "personal_waiting": "다음 체크인 대기",
+  "personal_report": "보고 요청",
+  "personal_instance": "인스턴스",
+  "personal_pages": "활성 페이지",
+  "personal_apply": "적용",
+  "personal_devices": "기기 및 업데이트",
+  "personal_uptime": "가동 시간",
+  "personal_version": "대상 버전",
+  "personal_update": "업데이트 예약",
+  "nav_personal_desk": "개인 세션",
+  "personal_desk_confirmed_hours": "{hours}시간 전 확인",
+  "personal_desk_enable_providers": "인스턴스 관리에서 더 많은 제공자 사용…",
+  "personal_desk_all_providers": "모든 제공자",
+  "personal_desk_all_devices": "모든 기기",
+  "personal_desk_recent": "최근",
+  "personal_desk_search": "세션 검색",
+  "personal_desk_close_search": "검색 닫기",
+  "personal_desk_load_more": "더 불러오기",
+  "personal_desk_filter": "정렬 및 필터",
+  "personal_desk_sort": "정렬",
+  "personal_desk_sort_recent": "최근 활동",
+  "personal_desk_sort_count": "세션 수",
+  "personal_desk_sort_name": "이름",
+  "personal_desk_load_older": "이전 메시지 불러오기",
+  "personal_desk_clear_device": "모든 기기 보기",
+  "personal_desk_meta_messages": "메시지 {count}개",
+  "personal_desk_info": "세션 정보",
+  "personal_desk_cost": "비용",
+  "personal_desk_output_tokens": "출력 토큰",
+  "personal_desk_peak_context": "최대 컨텍스트",
+  "personal_desk_duration": "총 소요 시간",
+  "personal_desk_tool_calls": "도구 호출",
+  "personal_desk_models": "모델",
+  "personal_desk_steps": "{count}단계 처리",
+  "personal_desk_steps_duration": "{count}단계 처리 · {duration}",
+  "personal_desk_readonly": "읽기 전용 · {provider}에서 이 세션 계속하기",
+  "personal_desk_questions_outside_steps": "질문을 단계 밖에 표시",
+  "personal_desk_question_title": "사용자에게 질문",
+  "personal_desk_question_recommended": "추천",
+  "personal_desk_question_custom": "직접 입력한 답변: {answer}",
+  "personal_desk_question_unanswered": "답변 없음",
+  "personal_desk_goal_set": "목표 설정: {goal}",
+  "personal_desk_goal_status": "목표 상태",
+  "personal_desk_goal_active": "진행 중",
+  "personal_desk_goal_paused": "일시 중지됨",
+  "personal_desk_goal_complete": "완료",
+  "personal_disabled_page": "이 페이지는 비활성화되었습니다.",
+  "personal_retry_policy": "설정 다시 불러오기",
+  "personal_instance_description": "이 인스턴스에서 표시할 페이지를 선택합니다.",
+  "personal_devices_description": "기기 체크인을 확인하고, 보고를 요청하고, 업데이트를 대기열에 추가합니다.",
+  "personal_search_keywords_instance": "페이지 인스턴스 활성화 비활성화 pages",
+  "personal_search_keywords_devices": "기기 업데이트 버전 보고 가동 시간 devices fleet update",
+  "personal_loading": "인스턴스 설정을 불러오는 중…",
+  "personal_read_only": "이 인스턴스는 읽기 전용이라 변경 사항을 저장할 수 없습니다.",
+  "personal_discard": "변경 취소",
+  "personal_saving": "저장 중…",
+  "personal_saved": "인스턴스 설정을 저장했습니다",
+  "personal_devices_loading": "기기를 불러오는 중…",
+  "personal_devices_section": "기기",
+  "personal_devices_empty": "아직 기기가 없습니다",
+  "personal_devices_empty_hint": "첫 체크인 후 기기가 여기에 표시됩니다.",
+  "personal_col_device": "기기",
+  "personal_col_version": "설치된 버전",
+  "personal_col_contact": "마지막 체크인",
+  "personal_col_sync": "동기화",
+  "personal_select_all": "모든 기기 선택",
+  "personal_select_device": "{name} 선택",
+  "personal_selected_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countNumber = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "기기 {countNumber}대 선택됨",
+        "countPlural=other": "기기 {countNumber}대 선택됨"
+      }
+    }
+  ],
+  "personal_version_hint": "형식: v1.2.3",
+  "personal_uptime_days": "{days}일 {hours}시간",
+  "personal_uptime_hours": "{hours}시간 {minutes}분",
+  "personal_uptime_minutes": "{minutes}분",
+  "personal_report_requested": "보고를 요청했습니다",
+  "personal_update_queued": "{version} 업데이트를 대기열에 추가했습니다",
+  "personal_batches": "최근 업데이트",
+  "personal_batches_empty": "대기 중인 업데이트가 없습니다",
   "data_reclassify_session_preview_filtered_empty": "미리 볼 세션이 없습니다. 자동 세션은 숨겨져 있습니다. 포함하려면 필터 버튼을 사용하세요.",
   "data_batch_saving_progress": [
     {
@@ -8,7 +119,9 @@
         "local savedNumber = saved: number",
         "local countNumber = count: number"
       ],
-      "match": { "*": "{countNumber}개 중 {savedNumber}개 저장 중…" }
+      "match": {
+        "*": "{countNumber}개 중 {savedNumber}개 저장 중…"
+      }
     }
   ],
   "data_candidate_worktree_prefix": "워크트리 접두 경로",
@@ -287,6 +400,18 @@
   "message_content_role_agent": "에이전트",
   "message_content_role_teammate": "팀원",
   "message_content_role_user": "사용자",
+  "message_content_image": "이미지",
+  "message_content_load_image": "이미지 불러오기 · {name}",
+  "message_content_loading_image": "이미지 불러오는 중 · {name}",
+  "message_content_image_unavailable": "이미지를 불러올 수 없음 · {name}",
+  "message_content_load_device_image": "이미지 불러오기 · {name} · {device}",
+  "message_content_image_offline": "원본 기기가 오프라인입니다 · {name}",
+  "message_content_image_not_enrolled": "원본 기기의 이미지 공유가 설정되지 않았습니다 · {name}",
+  "message_content_image_not_found": "원본 파일이 더 이상 존재하지 않습니다 · {name}",
+  "message_content_image_not_allowed": "원본 파일을 읽을 권한이 없습니다 · {name}",
+  "message_content_image_ambiguous": "원본 기기를 확인할 수 없습니다 · {name}",
+  "message_content_image_busy": "원본 기기가 사용 중입니다 · {name}",
+  "message_content_image_timeout": "원본 기기의 응답 시간이 초과되었습니다 · {name}",
   "message_content_copy_message": "메시지 복사",
   "message_content_copy_link": "메시지 링크 복사",
   "message_content_copied_message": "메시지가 복사되었습니다",
@@ -385,6 +510,7 @@
   "tool_block_image_open": "이미지를 원본 크기로 보기",
   "tool_block_image_close": "원본 크기 이미지 닫기",
   "thinking_block_label": "사고",
+  "thinking_block_label_duration": "{duration} 동안 생각함",
   "compact_boundary_title": "이 지점에서 컨텍스트 창이 컴팩션되었습니다",
   "compact_boundary_label": "컨텍스트 컴팩션됨",
   "transcript_empty_messages": [
@@ -473,7 +599,9 @@
     {
       "declarations": ["input count", "input countLabel", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "사용자 메시지 {countLabel}개" }
+      "match": {
+        "countPlural=other": "사용자 메시지 {countLabel}개"
+      }
     }
   ],
   "sidebar_row_open_in_new_tab": "새 탭에서 열기",
@@ -926,7 +1054,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개"
+      }
     }
   ],
   "data_summary_sessions": [
@@ -937,7 +1067,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_summary_machines": [
@@ -948,7 +1080,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "머신 {countNumber}대" }
+      "match": {
+        "countPlural=other": "머신 {countNumber}대"
+      }
     }
   ],
   "data_summary_folder_suggestions": [
@@ -959,7 +1093,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "폴더 제안 {countNumber}개" }
+      "match": {
+        "countPlural=other": "폴더 제안 {countNumber}개"
+      }
     }
   ],
   "data_summary_governed": [
@@ -970,7 +1106,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "규칙이 적용된 세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "규칙이 적용된 세션 {countNumber}개"
+      }
     }
   ],
   "data_selection_hint": "프로젝트를 클릭한 다음 Shift-클릭하여 범위를 선택하세요.",
@@ -982,7 +1120,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개 선택됨" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개 선택됨"
+      }
     }
   ],
   "data_selection_clear": "지우기",
@@ -995,7 +1135,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개 선택됨" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개 선택됨"
+      }
     }
   ],
   "data_batch_label": "일괄",
@@ -1013,7 +1155,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "폴더 {countNumber}개" }
+      "match": {
+        "countPlural=other": "폴더 {countNumber}개"
+      }
     }
   ],
   "data_batch_target_project": "선택한 폴더를 매핑할 프로젝트",
@@ -1026,7 +1170,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "수정 {countNumber}개 저장" }
+      "match": {
+        "countPlural=other": "수정 {countNumber}개 저장"
+      }
     }
   ],
   "data_batch_partial_save": "{count}개 중 {saved}개를 저장했습니다.",
@@ -1048,7 +1194,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "활성화된 규칙 {countNumber}개가 이 프로젝트를 대상으로 함" }
+      "match": {
+        "countPlural=other": "활성화된 규칙 {countNumber}개가 이 프로젝트를 대상으로 함"
+      }
     }
   ],
   "data_recorded_original": "규칙의 원본 레이블로 기록됨",
@@ -1079,7 +1227,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_cwd_unavailable": "이 폴더는 사용할 수 없거나 파일 시스템 루트를 나타내므로 안전하게 매핑할 수 없습니다.",
@@ -1098,7 +1248,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 일치" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 일치"
+      }
     }
   ],
   "data_reclassify_sessions_changing": [
@@ -1109,7 +1261,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 변경 예정" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 변경 예정"
+      }
     }
   ],
   "data_reclassify_projects_affected": [
@@ -1120,7 +1274,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "프로젝트 {countNumber}개" }
+      "match": {
+        "countPlural=other": "프로젝트 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_normalized_target": "{project}(으)로 저장됩니다",
@@ -1133,7 +1289,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "data_reclassify_session_preview_count": [
@@ -2313,6 +2471,18 @@
   "appearance_on": "켜짐",
   "appearance_off": "꺼짐",
   "appearance_zoom": "확대/축소",
+  "settings_fleet_embedded_images": "Fleet에 포함된 이미지 업로드",
+  "settings_fleet_embedded_images_hint": "관리 기기의 Codex 및 Claude에 적용됩니다. 끄면 작업자가 업로드 전에 포함된 이미지 데이터를 제거하고 원본 링크를 유지합니다. 다음 체크인부터 적용됩니다.",
+  "personal_fleet_image_upgrade": "이 소스를 수집하려면 작업자를 업데이트하세요",
+  "personal_fleet_upload_ok": "Hub에 업로드됨",
+  "personal_fleet_sync_unknown": "결과 알 수 없음",
+  "personal_fleet_import_accepted": "Hub에서 수신함",
+  "personal_fleet_import_processing": "Hub에서 파싱 중",
+  "personal_fleet_import_queued": "Hub에서 처리 대기 중",
+  "personal_fleet_import_awaiting_parent": "포크의 상위 세션 대기 중",
+  "personal_fleet_import_retrying": "Hub 가져오기 재시도 중",
+  "personal_fleet_import_failed": "Hub 가져오기 실패",
+  "personal_fleet_import_indexed": "Hub 색인 완료",
   "settings_tool_result_images": "도구 결과 이미지",
   "settings_tool_result_images_keep": "유지",
   "settings_tool_result_images_drop": "삭제",
@@ -2958,7 +3128,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "다이제스트 {countNumber}개를 생성했습니다" }
+      "match": {
+        "countPlural=other": "다이제스트 {countNumber}개를 생성했습니다"
+      }
     }
   ],
   "friction_build_nothing": "완료된 모든 날에 이미 다이제스트가 있습니다.",
@@ -3028,7 +3200,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개 검사" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개 검사"
+      }
     }
   ],
   "friction_headline_title": "확인 필요",
@@ -3043,7 +3217,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "{countNumber}회 발생" }
+      "match": {
+        "countPlural=other": "{countNumber}회 발생"
+      }
     }
   ],
   "friction_pattern_sessions": [
@@ -3054,7 +3230,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "세션 {countNumber}개" }
+      "match": {
+        "countPlural=other": "세션 {countNumber}개"
+      }
     }
   ],
   "friction_pattern_first_seen": "처음 발견 {date}",
@@ -3075,7 +3253,9 @@
         "local countNumber = count: number"
       ],
       "selectors": ["countPlural"],
-      "match": { "countPlural=other": "중단 {countNumber}회" }
+      "match": {
+        "countPlural=other": "중단 {countNumber}회"
+      }
     }
   ],
   "friction_kind_correction": "수정 지시",
@@ -3141,7 +3321,10 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "텍스트 구간", "countPlural=other": "텍스트 구간" }
+      "match": {
+        "countPlural=one": "텍스트 구간",
+        "countPlural=other": "텍스트 구간"
+      }
     }
   ],
   "empty_archive_title": "아직 세션이 없습니다",

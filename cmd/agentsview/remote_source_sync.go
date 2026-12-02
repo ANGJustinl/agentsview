@@ -31,6 +31,9 @@ type remoteSourceSyncEngine interface {
 func remoteSourceSyncRoots(cfg config.Config) []string {
 	var roots []string
 	for _, def := range parser.Registry {
+		if cfg.AgentDisabled(def.Type) {
+			continue
+		}
 		for _, dir := range cfg.ResolveDirs(def.Type) {
 			if isRemoteSourceRoot(dir) {
 				roots = appendUniqueString(roots, dir)

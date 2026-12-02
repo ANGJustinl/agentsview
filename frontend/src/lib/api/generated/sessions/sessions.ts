@@ -24,6 +24,7 @@ import type {
   GetApiV1SessionsByIdFileReferencesPathParameters,
   GetApiV1SessionsByIdMdParams,
   GetApiV1SessionsByIdMdPathParameters,
+  GetApiV1SessionsByIdMessagesByOrdinalImagesByIndexPathParameters,
   GetApiV1SessionsByIdMessagesParams,
   GetApiV1SessionsByIdMessagesPathParameters,
   GetApiV1SessionsByIdPathParameters,
@@ -550,6 +551,30 @@ export const getApiV1SessionsByIdMessages = async (
     ...options,
     method: "GET",
   });
+};
+
+export const getGetApiV1SessionsByIdMessagesByOrdinalImagesByIndexUrl = ({
+  id,
+  ordinal,
+  index,
+}: GetApiV1SessionsByIdMessagesByOrdinalImagesByIndexPathParameters) => {
+  return `/api/v1/sessions/${encodeURIComponent(String(id))}/messages/${encodeURIComponent(String(ordinal))}/images/${encodeURIComponent(String(index))}`;
+};
+
+/**
+ * @summary Read an original image referenced by a session message
+ */
+export const getApiV1SessionsByIdMessagesByOrdinalImagesByIndex = async (
+  { id, ordinal, index }: GetApiV1SessionsByIdMessagesByOrdinalImagesByIndexPathParameters,
+  options?: Parameters<typeof orvalRequest>[1],
+): Promise<Response> => {
+  return orvalRequest<Response>(
+    getGetApiV1SessionsByIdMessagesByOrdinalImagesByIndexUrl({ id, ordinal, index }),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 export const getPostApiV1SessionsByIdOpenUrl = ({

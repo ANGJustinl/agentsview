@@ -303,9 +303,9 @@ func (*Server) stream[I any](
 	registerRoute(group, method, path, summary, handler, routeOptions...)
 }
 
-func (*Server) raw[I any](
+func (*Server) raw[I, O any](
 	group *huma.Group, method, path, summary, contentType string,
-	handler func(context.Context, *I) (*bytesOutput, error),
+	handler func(context.Context, *I) (*O, error),
 ) {
 	registerRoute(group, method, path, summary, handler, func(op *huma.Operation) {
 		op.Responses = map[string]*huma.Response{

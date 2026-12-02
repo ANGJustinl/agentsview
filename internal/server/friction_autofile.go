@@ -18,7 +18,7 @@ const frictionAutoFilePerPass = 20
 // [friction.kata] auto_file.
 func (s *Server) frictionAutoFileOn() bool {
 	s.mu.RLock()
-	autoFile := s.cfg.Friction.Kata.AutoFile
+	autoFile := s.cfg.Friction.Kata.AutoFile && s.cfg.PageEnabled("friction")
 	s.mu.RUnlock()
 	kataCfg := s.kataConn().Config()
 	return autoFile && s.frictionRunner != nil && kataCfg.Enabled && kataCfg.Hub
@@ -30,6 +30,11 @@ func (s *Server) autoFileFriction(ctx context.Context) error {
 	if !s.frictionAutoFileOn() {
 		return nil
 	}
+	ctx, finish, ok := s.beginFrictionWork(ctx, false)
+	if !ok {
+		return nil
+	}
+	defer finish()
 	s.mu.RLock()
 	policy, backfill := s.cfg.Friction.Kata, s.cfg.Friction.BackfillDays
 	s.mu.RUnlock()

@@ -814,6 +814,59 @@ func (o *GetAPIV1EventsRequestOptions) GetHeader() (map[string]string, error) {
 	return nil, nil
 }
 
+// PutAPIV1FleetDevicesIDCollectionRequestOptions is the options needed to make a request to PutAPIV1FleetDevicesIDCollection.
+type PutAPIV1FleetDevicesIDCollectionRequestOptions struct {
+	PathParams *PutAPIV1FleetDevicesIDCollectionPath
+	Body       *PutAPIV1FleetDevicesIDCollectionBody
+}
+
+// Validate validates all the fields in the options.
+// Use it if fields validation was not run.
+func (o *PutAPIV1FleetDevicesIDCollectionRequestOptions) Validate() error {
+	var errors runtime.ValidationErrors
+
+	if o.PathParams != nil {
+		if v, ok := any(o.PathParams).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append("PathParams", err)
+			}
+		}
+	}
+
+	if o.Body != nil {
+		if v, ok := any(o.Body).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append("Body", err)
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+
+	return errors
+}
+
+// GetPathParams returns the path params as a map.
+func (o *PutAPIV1FleetDevicesIDCollectionRequestOptions) GetPathParams() (map[string]any, error) {
+	return runtime.AsMap[any](o.PathParams)
+}
+
+// GetQuery returns the query params as a map.
+func (o *PutAPIV1FleetDevicesIDCollectionRequestOptions) GetQuery() (map[string]any, error) {
+	return nil, nil
+}
+
+// GetBody returns the payload in any type that can be marshalled to JSON by the client.
+func (o *PutAPIV1FleetDevicesIDCollectionRequestOptions) GetBody() any {
+	return o.Body
+}
+
+// GetHeader returns the headers as a map.
+func (o *PutAPIV1FleetDevicesIDCollectionRequestOptions) GetHeader() (map[string]string, error) {
+	return nil, nil
+}
+
 // GetAPIV1FrictionDigestsRequestOptions is the options needed to make a request to GetAPIV1FrictionDigests.
 type GetAPIV1FrictionDigestsRequestOptions struct {
 	Query *GetAPIV1FrictionDigestsQuery
@@ -1322,6 +1375,50 @@ func (o *GetAPIV1MachinesRequestOptions) GetBody() any {
 
 // GetHeader returns the headers as a map.
 func (o *GetAPIV1MachinesRequestOptions) GetHeader() (map[string]string, error) {
+	return nil, nil
+}
+
+// GetAPIV1PersonalDeskFacetsRequestOptions is the options needed to make a request to GetAPIV1PersonalDeskFacets.
+type GetAPIV1PersonalDeskFacetsRequestOptions struct {
+	Query *GetAPIV1PersonalDeskFacetsQuery
+}
+
+// Validate validates all the fields in the options.
+// Use it if fields validation was not run.
+func (o *GetAPIV1PersonalDeskFacetsRequestOptions) Validate() error {
+	var errors runtime.ValidationErrors
+
+	if o.Query != nil {
+		if v, ok := any(o.Query).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append("Query", err)
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+
+	return errors
+}
+
+// GetPathParams returns the path params as a map.
+func (o *GetAPIV1PersonalDeskFacetsRequestOptions) GetPathParams() (map[string]any, error) {
+	return nil, nil
+}
+
+// GetQuery returns the query params as a map.
+func (o *GetAPIV1PersonalDeskFacetsRequestOptions) GetQuery() (map[string]any, error) {
+	return runtime.AsMap[any](o.Query)
+}
+
+// GetBody returns the payload in any type that can be marshalled to JSON by the client.
+func (o *GetAPIV1PersonalDeskFacetsRequestOptions) GetBody() any {
+	return nil
+}
+
+// GetHeader returns the headers as a map.
+func (o *GetAPIV1PersonalDeskFacetsRequestOptions) GetHeader() (map[string]string, error) {
 	return nil, nil
 }
 
@@ -2847,6 +2944,50 @@ func (o *GetAPIV1SessionsIDMessagesRequestOptions) GetBody() any {
 
 // GetHeader returns the headers as a map.
 func (o *GetAPIV1SessionsIDMessagesRequestOptions) GetHeader() (map[string]string, error) {
+	return nil, nil
+}
+
+// GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions is the options needed to make a request to GetAPIV1SessionsIDMessagesOrdinalImagesIndex.
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions struct {
+	PathParams *GetAPIV1SessionsIDMessagesOrdinalImagesIndexPath
+}
+
+// Validate validates all the fields in the options.
+// Use it if fields validation was not run.
+func (o *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions) Validate() error {
+	var errors runtime.ValidationErrors
+
+	if o.PathParams != nil {
+		if v, ok := any(o.PathParams).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append("PathParams", err)
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+
+	return errors
+}
+
+// GetPathParams returns the path params as a map.
+func (o *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions) GetPathParams() (map[string]any, error) {
+	return runtime.AsMap[any](o.PathParams)
+}
+
+// GetQuery returns the query params as a map.
+func (o *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions) GetQuery() (map[string]any, error) {
+	return nil, nil
+}
+
+// GetBody returns the payload in any type that can be marshalled to JSON by the client.
+func (o *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions) GetBody() any {
+	return nil
+}
+
+// GetHeader returns the headers as a map.
+func (o *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions) GetHeader() (map[string]string, error) {
 	return nil, nil
 }
 
@@ -6081,6 +6222,8 @@ type ClientInterface interface {
 	GetAPIV1EventsWithResponse(ctx context.Context, options *GetAPIV1EventsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1EventsResp, error)
 	GetAPIV1EventsStreamWithResponse(ctx context.Context, options *GetAPIV1EventsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1EventsResp, error)
 	PostAPIV1ExportConversationsInitializeWithResponse(ctx context.Context, reqEditors ...runtime.RequestEditorFn) (*PostAPIV1ExportConversationsInitializeResp, error)
+	GetAPIV1FleetDevicesWithResponse(ctx context.Context, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FleetDevicesResp, error)
+	PutAPIV1FleetDevicesIDCollectionWithResponse(ctx context.Context, options *PutAPIV1FleetDevicesIDCollectionRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PutAPIV1FleetDevicesIDCollectionResp, error)
 	GetAPIV1FrictionDigestsWithResponse(ctx context.Context, options *GetAPIV1FrictionDigestsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FrictionDigestsResp, error)
 	GetAPIV1FrictionDigestsDateWithResponse(ctx context.Context, options *GetAPIV1FrictionDigestsDateRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FrictionDigestsDateResp, error)
 	GetAPIV1FrictionDigestsDateMdWithResponse(ctx context.Context, options *GetAPIV1FrictionDigestsDateMdRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FrictionDigestsDateMdResp, error)
@@ -6095,6 +6238,7 @@ type ClientInterface interface {
 	GetAPIV1KataStatusWithResponse(ctx context.Context, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1KataStatusResp, error)
 	GetAPIV1MachinesWithResponse(ctx context.Context, options *GetAPIV1MachinesRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1MachinesResp, error)
 	GetAPIV1MemoryStatusWithResponse(ctx context.Context, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1MemoryStatusResp, error)
+	GetAPIV1PersonalDeskFacetsWithResponse(ctx context.Context, options *GetAPIV1PersonalDeskFacetsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1PersonalDeskFacetsResp, error)
 	GetAPIV1ProjectsWithResponse(ctx context.Context, options *GetAPIV1ProjectsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1ProjectsResp, error)
 	PostAPIV1PushClickhouseWithResponse(ctx context.Context, options *PostAPIV1PushClickhouseRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PostAPIV1PushClickhouseResp, error)
 	PostAPIV1PushClickhouseStreamWithResponse(ctx context.Context, options *PostAPIV1PushClickhouseRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PostAPIV1PushClickhouseResp, error)
@@ -6132,6 +6276,7 @@ type ClientInterface interface {
 	GetAPIV1SessionsIDFileReferencesWithResponse(ctx context.Context, options *GetAPIV1SessionsIDFileReferencesRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDFileReferencesResp, error)
 	PatchAPIV1SessionsIDLabelsWithResponse(ctx context.Context, options *PatchAPIV1SessionsIDLabelsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PatchAPIV1SessionsIDLabelsResp, error)
 	GetAPIV1SessionsIDMessagesWithResponse(ctx context.Context, options *GetAPIV1SessionsIDMessagesRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDMessagesResp, error)
+	GetAPIV1SessionsIDMessagesOrdinalImagesIndexWithResponse(ctx context.Context, options *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp, error)
 	PutAPIV1SessionsIDParentWithResponse(ctx context.Context, options *PutAPIV1SessionsIDParentRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PutAPIV1SessionsIDParentResp, error)
 	GetAPIV1SessionsIDToolCallsWithResponse(ctx context.Context, options *GetAPIV1SessionsIDToolCallsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDToolCallsResp, error)
 	GetAPIV1SessionsIDToolSequencesWithResponse(ctx context.Context, options *GetAPIV1SessionsIDToolSequencesRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDToolSequencesResp, error)
@@ -10399,6 +10544,425 @@ func (c *Client) PostAPIV1ExportConversationsInitializeWithResponse(ctx context.
 	}
 }
 
+// GetAPIV1FleetDevices List fleet devices and their session machine keys
+func (c *Client) GetAPIV1FleetDevicesWithResponse(ctx context.Context, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FleetDevicesResp, error) {
+	var err error
+	reqParams := runtime.RequestOptionsParameters{
+		RequestURL: c.apiClient.GetBaseURL() + "/api/v1/fleet/devices",
+		Method:     "GET",
+	}
+
+	req, err := c.apiClient.CreateRequest(ctx, reqParams, reqEditors...)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %w", err)
+	}
+
+	resp, err := c.apiClient.ExecuteRequest(ctx, req, "/api/v1/fleet/devices")
+	if err != nil {
+		return nil, fmt.Errorf("error executing request: %w", err)
+	}
+
+	out := &GetAPIV1FleetDevicesResp{
+		HTTPResponse: resp.Raw,
+		Body:         resp.Content,
+		StatusCode:   resp.StatusCode,
+	}
+
+	switch resp.StatusCode {
+	case 200:
+		out.JSON200 = new(GetAPIV1FleetDevicesResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON200); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		out.Headers200 = &GetAPIV1FleetDevicesResp200Headers{
+			CacheControl: resp.Headers.Get("Cache-Control"),
+		}
+		return out, nil
+	case 400:
+		out.JSON400 = new(GetAPIV1FleetDevicesErrorResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON400); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 401:
+		out.JSON401 = new(GetAPIV1FleetDevicesErrorResponseJSON)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON401); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 403:
+		out.JSON403 = new(GetAPIV1FleetDevicesErrorResponseJSON403)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON403); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON403",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 404:
+		out.JSON404 = new(GetAPIV1FleetDevicesErrorResponseJSON404)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON404); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON404",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 409:
+		out.JSON409 = new(GetAPIV1FleetDevicesErrorResponseJSON409)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON409); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON409",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 500:
+		out.JSON500 = new(GetAPIV1FleetDevicesErrorResponseJSON500)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON500); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON500",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 501:
+		out.JSON501 = new(GetAPIV1FleetDevicesErrorResponseJSON501)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON501); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON501",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 502:
+		out.JSON502 = new(GetAPIV1FleetDevicesErrorResponseJSON502)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON502); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON502",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 503:
+		out.JSON503 = new(GetAPIV1FleetDevicesErrorResponseJSON503)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON503); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON503",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 504:
+		out.JSON504 = new(GetAPIV1FleetDevicesErrorResponseJSON504)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON504); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1FleetDevicesErrorResponseJSON504",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	default:
+		return out, runtime.NewClientAPIError(fmt.Errorf("unexpected status code: %d", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	}
+}
+
+// PutAPIV1FleetDevicesIDCollection Set a device collection policy
+func (c *Client) PutAPIV1FleetDevicesIDCollectionWithResponse(ctx context.Context, options *PutAPIV1FleetDevicesIDCollectionRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PutAPIV1FleetDevicesIDCollectionResp, error) {
+	var err error
+	reqParams := runtime.RequestOptionsParameters{
+		RequestURL:  c.apiClient.GetBaseURL() + "/api/v1/fleet/devices/{id}/collection",
+		Method:      "PUT",
+		Options:     options,
+		ContentType: "application/json",
+	}
+
+	req, err := c.apiClient.CreateRequest(ctx, reqParams, reqEditors...)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %w", err)
+	}
+
+	resp, err := c.apiClient.ExecuteRequest(ctx, req, "/api/v1/fleet/devices/{id}/collection")
+	if err != nil {
+		return nil, fmt.Errorf("error executing request: %w", err)
+	}
+
+	out := &PutAPIV1FleetDevicesIDCollectionResp{
+		HTTPResponse: resp.Raw,
+		Body:         resp.Content,
+		StatusCode:   resp.StatusCode,
+	}
+
+	switch resp.StatusCode {
+	case 204:
+		return out, nil
+	case 400:
+		out.JSON400 = new(PutAPIV1FleetDevicesIDCollectionErrorResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON400); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 401:
+		out.JSON401 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON401); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 403:
+		out.JSON403 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON403)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON403); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON403",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 404:
+		out.JSON404 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON404)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON404); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON404",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 409:
+		out.JSON409 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON409)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON409); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON409",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 422:
+		out.JSON422 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON422)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON422); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON422",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 500:
+		out.JSON500 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON500)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON500); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON500",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 501:
+		out.JSON501 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON501)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON501); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON501",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 502:
+		out.JSON502 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON502)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON502); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON502",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 503:
+		out.JSON503 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON503)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON503); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON503",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 504:
+		out.JSON504 = new(PutAPIV1FleetDevicesIDCollectionErrorResponseJSON504)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON504); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "PutAPIV1FleetDevicesIDCollectionErrorResponseJSON504",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	default:
+		return out, runtime.NewClientAPIError(fmt.Errorf("unexpected status code: %d", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	}
+}
+
 // GetAPIV1FrictionDigests List friction digests
 func (c *Client) GetAPIV1FrictionDigestsWithResponse(ctx context.Context, options *GetAPIV1FrictionDigestsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1FrictionDigestsResp, error) {
 	var err error
@@ -13220,6 +13784,229 @@ func (c *Client) GetAPIV1MemoryStatusWithResponse(ctx context.Context, reqEditor
 					ContentType:   resp.Headers.Get("Content-Type"),
 					ContentLength: len(bodyBytes),
 					TargetType:    "GetAPIV1MemoryStatusErrorResponseJSON504",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	default:
+		return out, runtime.NewClientAPIError(fmt.Errorf("unexpected status code: %d", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	}
+}
+
+// GetAPIV1PersonalDeskFacets Count visible sessions for the personal desk filters
+func (c *Client) GetAPIV1PersonalDeskFacetsWithResponse(ctx context.Context, options *GetAPIV1PersonalDeskFacetsRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1PersonalDeskFacetsResp, error) {
+	var err error
+	reqParams := runtime.RequestOptionsParameters{
+		RequestURL: c.apiClient.GetBaseURL() + "/api/v1/personal/desk/facets",
+		Method:     "GET",
+		Options:    options,
+	}
+
+	req, err := c.apiClient.CreateRequest(ctx, reqParams, reqEditors...)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %w", err)
+	}
+
+	resp, err := c.apiClient.ExecuteRequest(ctx, req, "/api/v1/personal/desk/facets")
+	if err != nil {
+		return nil, fmt.Errorf("error executing request: %w", err)
+	}
+
+	out := &GetAPIV1PersonalDeskFacetsResp{
+		HTTPResponse: resp.Raw,
+		Body:         resp.Content,
+		StatusCode:   resp.StatusCode,
+	}
+
+	switch resp.StatusCode {
+	case 200:
+		out.JSON200 = new(GetAPIV1PersonalDeskFacetsResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON200); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, nil
+	case 400:
+		out.JSON400 = new(GetAPIV1PersonalDeskFacetsErrorResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON400); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 401:
+		out.JSON401 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON401); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 403:
+		out.JSON403 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON403)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON403); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON403",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 404:
+		out.JSON404 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON404)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON404); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON404",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 409:
+		out.JSON409 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON409)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON409); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON409",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 422:
+		out.JSON422 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON422)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON422); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON422",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 500:
+		out.JSON500 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON500)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON500); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON500",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 501:
+		out.JSON501 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON501)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON501); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON501",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 502:
+		out.JSON502 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON502)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON502); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON502",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 503:
+		out.JSON503 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON503)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON503); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON503",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 504:
+		out.JSON504 = new(GetAPIV1PersonalDeskFacetsErrorResponseJSON504)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON504); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1PersonalDeskFacetsErrorResponseJSON504",
 					Body:          bodyBytes,
 					Err:           err,
 				}
@@ -20163,6 +20950,221 @@ func (c *Client) GetAPIV1SessionsIDMessagesWithResponse(ctx context.Context, opt
 	}
 }
 
+// GetAPIV1SessionsIDMessagesOrdinalImagesIndex Read an original image referenced by a session message
+func (c *Client) GetAPIV1SessionsIDMessagesOrdinalImagesIndexWithResponse(ctx context.Context, options *GetAPIV1SessionsIDMessagesOrdinalImagesIndexRequestOptions, reqEditors ...runtime.RequestEditorFn) (*GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp, error) {
+	var err error
+	reqParams := runtime.RequestOptionsParameters{
+		RequestURL: c.apiClient.GetBaseURL() + "/api/v1/sessions/{id}/messages/{ordinal}/images/{index}",
+		Method:     "GET",
+		Options:    options,
+	}
+
+	req, err := c.apiClient.CreateRequest(ctx, reqParams, reqEditors...)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %w", err)
+	}
+
+	resp, err := c.apiClient.ExecuteRequest(ctx, req, "/api/v1/sessions/{id}/messages/{ordinal}/images/{index}")
+	if err != nil {
+		return nil, fmt.Errorf("error executing request: %w", err)
+	}
+
+	out := &GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp{
+		HTTPResponse: resp.Raw,
+		Body:         resp.Content,
+		StatusCode:   resp.StatusCode,
+	}
+
+	switch resp.StatusCode {
+	case 200:
+		out.Headers200 = &GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp200Headers{
+			CacheControl:        resp.Headers.Get("Cache-Control"),
+			ContentDisposition:  resp.Headers.Get("Content-Disposition"),
+			ContentType:         resp.Headers.Get("Content-Type"),
+			XContentTypeOptions: resp.Headers.Get("X-Content-Type-Options"),
+		}
+		return out, nil
+	case 400:
+		out.JSON400 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponse)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON400); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponse",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 401:
+		out.JSON401 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON401); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 403:
+		out.JSON403 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON403)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON403); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON403",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 404:
+		out.JSON404 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON404)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON404); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON404",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 409:
+		out.JSON409 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON409)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON409); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON409",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 422:
+		out.JSON422 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON422)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON422); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON422",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 500:
+		out.JSON500 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON500)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON500); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON500",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 501:
+		out.JSON501 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON501)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON501); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON501",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 502:
+		out.JSON502 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON502)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON502); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON502",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 503:
+		out.JSON503 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON503)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON503); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON503",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	case 504:
+		out.JSON504 = new(GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON504)
+		bodyBytes := resp.Content
+		if len(bodyBytes) > 0 {
+			if err := json.Unmarshal(bodyBytes, out.JSON504); err != nil {
+				return out, &runtime.ResponseDecodeError{
+					StatusCode:    resp.StatusCode,
+					ContentType:   resp.Headers.Get("Content-Type"),
+					ContentLength: len(bodyBytes),
+					TargetType:    "GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON504",
+					Body:          bodyBytes,
+					Err:           err,
+				}
+			}
+		}
+		return out, runtime.NewClientAPIError(fmt.Errorf("API error (status %d)", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	default:
+		return out, runtime.NewClientAPIError(fmt.Errorf("unexpected status code: %d", resp.StatusCode), runtime.WithStatusCode(resp.StatusCode))
+	}
+}
+
 // PutAPIV1SessionsIDParent Set or remove session parent link
 func (c *Client) PutAPIV1SessionsIDParentWithResponse(ctx context.Context, options *PutAPIV1SessionsIDParentRequestOptions, reqEditors ...runtime.RequestEditorFn) (*PutAPIV1SessionsIDParentResp, error) {
 	var err error
@@ -23533,6 +24535,14 @@ type PostAPIV1EmbeddingsGenerationsIDRetirePath struct {
 	ID int64 `json:"id"`
 }
 
+type PutAPIV1FleetDevicesIDCollectionPath struct {
+	ID string `json:"id" validate:"required"`
+}
+
+func (p PutAPIV1FleetDevicesIDCollectionPath) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(p))
+}
+
 type GetAPIV1FrictionDigestsDatePath struct {
 	// Date Digest date (YYYY-MM-DD)
 	Date string `json:"date" validate:"required"`
@@ -23665,6 +24675,18 @@ func (g GetAPIV1SessionsIDMessagesPath) Validate() error {
 	return runtime.ConvertValidatorError(typesValidator.Struct(g))
 }
 
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexPath struct {
+	ID      string `json:"id" validate:"required"`
+	Ordinal int64  `json:"ordinal" validate:"gte=0"`
+
+	// Index Zero-based image index within this message
+	Index int64 `json:"index" validate:"gte=0"`
+}
+
+func (g GetAPIV1SessionsIDMessagesOrdinalImagesIndexPath) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(g))
+}
+
 type PutAPIV1SessionsIDParentPath struct {
 	// ID Session ID
 	ID string `json:"id" validate:"required"`
@@ -23725,6 +24747,8 @@ type PostAPIV1EmbeddingsGenerationsIDActivateBody = EmbeddingsGenerationActionRe
 type PostAPIV1EmbeddingsGenerationsIDRetireBody = EmbeddingsGenerationActionRequest
 
 type PostAPIV1EmbeddingsSetupBody = EmbeddingsSetupInputBody
+
+type PutAPIV1FleetDevicesIDCollectionBody = FleetCollection
 
 type PostAPIV1FrictionPatternsFingerprintIssueBody = FrictionFileInputBody
 
@@ -24288,6 +25312,17 @@ type GetAPIV1MachinesQuery struct {
 
 	// Machine Exact machine ID or alias, comma-separated IDs or aliases, or a unique whole display label (case-sensitive). Blank means all machines; unknown or ambiguous values return HTTP 400.
 	Machine *string `json:"machine,omitempty"`
+}
+
+type GetAPIV1PersonalDeskFacetsQuery struct {
+	// Agent Agent selector for machine counts
+	Agent *string `json:"agent,omitempty"`
+
+	// Machine Machine ID, alias or unique display label for agent counts
+	Machine *string `json:"machine,omitempty"`
+
+	// Project Exact session project for both counts
+	Project *string `json:"project,omitempty"`
 }
 
 type GetAPIV1ProjectsQuery struct {
@@ -25825,6 +26860,50 @@ type PostAPIV1ExportConversationsInitializeErrorResponseJSON503 = APIErrorRespon
 
 type PostAPIV1ExportConversationsInitializeErrorResponseJSON504 = APIErrorResponse
 
+type GetAPIV1FleetDevicesResponse = FleetDevicesOutputBody
+
+type GetAPIV1FleetDevicesErrorResponse = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON403 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON404 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON409 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON500 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON501 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON502 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON503 = APIErrorResponse
+
+type GetAPIV1FleetDevicesErrorResponseJSON504 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponse = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON403 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON404 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON409 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON422 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON500 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON501 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON502 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON503 = APIErrorResponse
+
+type PutAPIV1FleetDevicesIDCollectionErrorResponseJSON504 = APIErrorResponse
+
 type GetAPIV1FrictionDigestsResponse = FrictionDigestsResponse
 
 type GetAPIV1FrictionDigestsErrorResponse = APIErrorResponse
@@ -26131,6 +27210,30 @@ type GetAPIV1MemoryStatusErrorResponseJSON502 = APIErrorResponse
 type GetAPIV1MemoryStatusErrorResponseJSON503 = APIErrorResponse
 
 type GetAPIV1MemoryStatusErrorResponseJSON504 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsResponse = DBDeskFacets
+
+type GetAPIV1PersonalDeskFacetsErrorResponse = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON403 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON404 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON409 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON422 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON500 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON501 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON502 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON503 = APIErrorResponse
+
+type GetAPIV1PersonalDeskFacetsErrorResponseJSON504 = APIErrorResponse
 
 type GetAPIV1ProjectsResponse = ProjectsResponse
 
@@ -26912,6 +28015,30 @@ type GetAPIV1SessionsIDMessagesErrorResponseJSON503 = APIErrorResponse
 
 type GetAPIV1SessionsIDMessagesErrorResponseJSON504 = APIErrorResponse
 
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexResponse = runtime.File
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponse = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON403 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON404 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON409 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON422 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON500 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON501 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON502 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON503 = APIErrorResponse
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON504 = APIErrorResponse
+
 type PutAPIV1SessionsIDParentResponse = db.SessionExternalParent
 
 type PutAPIV1SessionsIDParentErrorResponse = APIErrorResponse
@@ -27586,6 +28713,45 @@ type PostAPIV1ExportConversationsInitializeResp struct {
 	JSON504      *PostAPIV1ExportConversationsInitializeErrorResponseJSON504
 }
 
+type GetAPIV1FleetDevicesResp200Headers struct {
+	CacheControl string `header:"Cache-Control"`
+}
+
+type GetAPIV1FleetDevicesResp struct {
+	HTTPResponse *http.Response
+	Body         []byte
+	StatusCode   int
+	JSON200      *GetAPIV1FleetDevicesResponse
+	Headers200   *GetAPIV1FleetDevicesResp200Headers
+	JSON400      *GetAPIV1FleetDevicesErrorResponse
+	JSON401      *GetAPIV1FleetDevicesErrorResponseJSON
+	JSON403      *GetAPIV1FleetDevicesErrorResponseJSON403
+	JSON404      *GetAPIV1FleetDevicesErrorResponseJSON404
+	JSON409      *GetAPIV1FleetDevicesErrorResponseJSON409
+	JSON500      *GetAPIV1FleetDevicesErrorResponseJSON500
+	JSON501      *GetAPIV1FleetDevicesErrorResponseJSON501
+	JSON502      *GetAPIV1FleetDevicesErrorResponseJSON502
+	JSON503      *GetAPIV1FleetDevicesErrorResponseJSON503
+	JSON504      *GetAPIV1FleetDevicesErrorResponseJSON504
+}
+
+type PutAPIV1FleetDevicesIDCollectionResp struct {
+	HTTPResponse *http.Response
+	Body         []byte
+	StatusCode   int
+	JSON400      *PutAPIV1FleetDevicesIDCollectionErrorResponse
+	JSON401      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON
+	JSON403      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON403
+	JSON404      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON404
+	JSON409      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON409
+	JSON422      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON422
+	JSON500      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON500
+	JSON501      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON501
+	JSON502      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON502
+	JSON503      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON503
+	JSON504      *PutAPIV1FleetDevicesIDCollectionErrorResponseJSON504
+}
+
 type GetAPIV1FrictionDigestsResp struct {
 	HTTPResponse *http.Response
 	Body         []byte
@@ -27822,6 +28988,24 @@ type GetAPIV1MemoryStatusResp struct {
 	JSON502      *GetAPIV1MemoryStatusErrorResponseJSON502
 	JSON503      *GetAPIV1MemoryStatusErrorResponseJSON503
 	JSON504      *GetAPIV1MemoryStatusErrorResponseJSON504
+}
+
+type GetAPIV1PersonalDeskFacetsResp struct {
+	HTTPResponse *http.Response
+	Body         []byte
+	StatusCode   int
+	JSON200      *GetAPIV1PersonalDeskFacetsResponse
+	JSON400      *GetAPIV1PersonalDeskFacetsErrorResponse
+	JSON401      *GetAPIV1PersonalDeskFacetsErrorResponseJSON
+	JSON403      *GetAPIV1PersonalDeskFacetsErrorResponseJSON403
+	JSON404      *GetAPIV1PersonalDeskFacetsErrorResponseJSON404
+	JSON409      *GetAPIV1PersonalDeskFacetsErrorResponseJSON409
+	JSON422      *GetAPIV1PersonalDeskFacetsErrorResponseJSON422
+	JSON500      *GetAPIV1PersonalDeskFacetsErrorResponseJSON500
+	JSON501      *GetAPIV1PersonalDeskFacetsErrorResponseJSON501
+	JSON502      *GetAPIV1PersonalDeskFacetsErrorResponseJSON502
+	JSON503      *GetAPIV1PersonalDeskFacetsErrorResponseJSON503
+	JSON504      *GetAPIV1PersonalDeskFacetsErrorResponseJSON504
 }
 
 type GetAPIV1ProjectsResp struct {
@@ -28446,6 +29630,31 @@ type GetAPIV1SessionsIDMessagesResp struct {
 	JSON502      *GetAPIV1SessionsIDMessagesErrorResponseJSON502
 	JSON503      *GetAPIV1SessionsIDMessagesErrorResponseJSON503
 	JSON504      *GetAPIV1SessionsIDMessagesErrorResponseJSON504
+}
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp200Headers struct {
+	CacheControl        string `header:"Cache-Control"`
+	ContentDisposition  string `header:"Content-Disposition"`
+	ContentType         string `header:"Content-Type"`
+	XContentTypeOptions string `header:"X-Content-Type-Options"`
+}
+
+type GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp struct {
+	HTTPResponse *http.Response
+	Body         []byte
+	StatusCode   int
+	Headers200   *GetAPIV1SessionsIDMessagesOrdinalImagesIndexResp200Headers
+	JSON400      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponse
+	JSON401      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON
+	JSON403      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON403
+	JSON404      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON404
+	JSON409      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON409
+	JSON422      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON422
+	JSON500      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON500
+	JSON501      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON501
+	JSON502      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON502
+	JSON503      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON503
+	JSON504      *GetAPIV1SessionsIDMessagesOrdinalImagesIndexErrorResponseJSON504
 }
 
 type PutAPIV1SessionsIDParentResp struct {
@@ -29365,6 +30574,60 @@ func (d DBCursorConversationCount) Validate() error {
 
 type DBDailyUsageEntry = db.DailyUsageEntry
 
+type DBDeskFacet struct {
+	LastActiveAt *string `json:"last_active_at,omitempty"`
+	Name         string  `json:"name" validate:"required"`
+	SessionCount int64   `json:"session_count"`
+}
+
+func (d DBDeskFacet) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(d))
+}
+
+type DBDeskFacets struct {
+	Agents   []DBDeskFacet `json:"agents" validate:"required"`
+	Machines []DBDeskFacet `json:"machines" validate:"required"`
+	Projects []DBDeskFacet `json:"projects" validate:"required"`
+}
+
+func (d DBDeskFacets) Validate() error {
+	var errors runtime.ValidationErrors
+	if err := typesValidator.Var(d.Agents, "required"); err != nil {
+		errors = errors.Append("Agents", err)
+	}
+	for i, item := range d.Agents {
+		if v, ok := any(item).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Agents[%d]", i), err)
+			}
+		}
+	}
+	if err := typesValidator.Var(d.Machines, "required"); err != nil {
+		errors = errors.Append("Machines", err)
+	}
+	for i, item := range d.Machines {
+		if v, ok := any(item).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Machines[%d]", i), err)
+			}
+		}
+	}
+	if err := typesValidator.Var(d.Projects, "required"); err != nil {
+		errors = errors.Append("Projects", err)
+	}
+	for i, item := range d.Projects {
+		if v, ok := any(item).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Projects[%d]", i), err)
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+	return errors
+}
+
 type DBDiagnosticEvent struct {
 	AcceptedAt time.Time `json:"accepted_at" validate:"required"`
 	ID         string    `json:"id" validate:"required"`
@@ -30283,9 +31546,12 @@ type DBToolCall struct {
 	ResultContentLength *int64              `json:"result_content_length,omitempty"`
 	ResultEvents        []DBToolResultEvent `json:"result_events,omitempty"`
 	SkillName           *string             `json:"skill_name,omitempty"`
-	SubagentSessionID   *string             `json:"subagent_session_id,omitempty"`
-	ToolName            string              `json:"tool_name" validate:"required"`
-	ToolUseID           *string             `json:"tool_use_id,omitempty"`
+
+	// SourceImageURL On-demand original image for a file-reading step
+	SourceImageURL    *string `json:"source_image_url,omitempty"`
+	SubagentSessionID *string `json:"subagent_session_id,omitempty"`
+	ToolName          string  `json:"tool_name" validate:"required"`
+	ToolUseID         *string `json:"tool_use_id,omitempty"`
 }
 
 func (d DBToolCall) Validate() error {
@@ -30683,6 +31949,148 @@ type FillStats struct {
 	Documents int64 `json:"Documents"`
 	Skipped   int64 `json:"Skipped"`
 	Stale     int64 `json:"Stale"`
+}
+
+type FleetCollection struct {
+	Enabled   bool     `json:"enabled"`
+	Providers []string `json:"providers" validate:"required"`
+}
+
+func (f FleetCollection) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(f))
+}
+
+type FleetDevice struct {
+	AppliedPolicy          *string                         `json:"applied_policy,omitempty"`
+	Collection             FleetCollection                 `json:"collection"`
+	ID                     string                          `json:"id" validate:"required"`
+	ImageProjection        *int64                          `json:"image_projection,omitempty"`
+	ImageProjectionUpgrade *bool                           `json:"image_projection_upgrade,omitempty"`
+	Ingestion              map[string]FleetIngestionStatus `json:"ingestion,omitempty"`
+	LastSeenAt             time.Time                       `json:"last_seen_at" validate:"required"`
+	LastSyncAt             *time.Time                      `json:"last_sync_at,omitempty"`
+	LastSyncStatus         *string                         `json:"last_sync_status,omitempty"`
+
+	// MachineIds Archive machine keys for matching session.machine or a hosted session's source_machines
+	MachineIds         []string    `json:"machine_ids" validate:"required"`
+	ManagedCollection  bool        `json:"managed_collection"`
+	Name               string      `json:"name" validate:"required"`
+	Policy             FleetPolicy `json:"policy"`
+	ReportRequestedAt  *time.Time  `json:"report_requested_at,omitempty"`
+	SupportedProviders []string    `json:"supported_providers,omitempty"`
+	SyncStatus         string      `json:"sync_status" validate:"required"`
+	UptimeSeconds      int64       `json:"uptime_seconds"`
+	Version            string      `json:"version" validate:"required"`
+}
+
+func (f FleetDevice) Validate() error {
+	var errors runtime.ValidationErrors
+	if v, ok := any(f.Collection).(runtime.Validator); ok {
+		if err := v.Validate(); err != nil {
+			errors = errors.Append("Collection", err)
+		}
+	}
+	if err := typesValidator.Var(f.ID, "required"); err != nil {
+		errors = errors.Append("ID", err)
+	}
+	for k, v := range f.Ingestion {
+		if validator, ok := any(v).(runtime.Validator); ok {
+			if err := validator.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Ingestion[%s]", k), err)
+			}
+		}
+	}
+	if err := typesValidator.Var(f.LastSeenAt, "required"); err != nil {
+		errors = errors.Append("LastSeenAt", err)
+	}
+	if err := typesValidator.Var(f.MachineIds, "required"); err != nil {
+		errors = errors.Append("MachineIds", err)
+	}
+	if err := typesValidator.Var(f.Name, "required"); err != nil {
+		errors = errors.Append("Name", err)
+	}
+	if v, ok := any(f.Policy).(runtime.Validator); ok {
+		if err := v.Validate(); err != nil {
+			errors = errors.Append("Policy", err)
+		}
+	}
+	if err := typesValidator.Var(f.SyncStatus, "required"); err != nil {
+		errors = errors.Append("SyncStatus", err)
+	}
+	if err := typesValidator.Var(f.Version, "required"); err != nil {
+		errors = errors.Append("Version", err)
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+	return errors
+}
+
+type FleetDevicesOutputBody struct {
+	ControlWritable *bool           `json:"control_writable,omitempty"`
+	Devices         []FleetDevice   `json:"devices" validate:"required"`
+	Providers       []FleetProvider `json:"providers" validate:"required"`
+}
+
+func (f FleetDevicesOutputBody) Validate() error {
+	var errors runtime.ValidationErrors
+	if err := typesValidator.Var(f.Devices, "required"); err != nil {
+		errors = errors.Append("Devices", err)
+	}
+	for i, item := range f.Devices {
+		if v, ok := any(item).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Devices[%d]", i), err)
+			}
+		}
+	}
+	if err := typesValidator.Var(f.Providers, "required"); err != nil {
+		errors = errors.Append("Providers", err)
+	}
+	for i, item := range f.Providers {
+		if v, ok := any(item).(runtime.Validator); ok {
+			if err := v.Validate(); err != nil {
+				errors = errors.Append(fmt.Sprintf("Providers[%d]", i), err)
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return nil
+	}
+	return errors
+}
+
+type FleetIngestionStatus struct {
+	AcceptedAt  *time.Time `json:"accepted_at,omitempty"`
+	At          time.Time  `json:"at" validate:"required"`
+	PublishedAt *time.Time `json:"published_at,omitempty"`
+	Status      string     `json:"status" validate:"required"`
+}
+
+func (f FleetIngestionStatus) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(f))
+}
+
+type FleetPolicy struct {
+	Providers            []string `json:"providers" validate:"required"`
+	Resumable            bool     `json:"resumable"`
+	Revision             string   `json:"revision" validate:"required"`
+	UploadEmbeddedImages bool     `json:"upload_embedded_images"`
+}
+
+func (f FleetPolicy) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(f))
+}
+
+type FleetProvider struct {
+	Enabled bool   `json:"enabled"`
+	ID      string `json:"id" validate:"required"`
+	Name    string `json:"name" validate:"required"`
+	Remote  bool   `json:"remote"`
+}
+
+func (f FleetProvider) Validate() error {
+	return runtime.ConvertValidatorError(typesValidator.Struct(f))
 }
 
 type FrictionDiagnosticGroup struct {

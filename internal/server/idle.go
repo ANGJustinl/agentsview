@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"go.kenn.io/agentsview/internal/fleet"
 )
 
 // IdleTracker tracks external client activity and internal write work for a
@@ -49,7 +51,13 @@ func (t *IdleTracker) Wrap(next http.Handler, basePath string) http.Handler {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		syncActivity := strings.TrimPrefix(r.URL.Path, basePath) != "/api/ping"
+		path := strings.TrimPrefix(r.URL.Path, basePath)
+		if r.Method == http.MethodGet && path == fleet.ImageRequestsPath {
+			// An idle device subscription is not a reader of the archive.
+			next.ServeHTTP(w, r)
+			return
+		}
+		syncActivity := path != "/api/ping"
 		if !t.beginExternal(syncActivity) {
 			http.Error(w, "server is shutting down", http.StatusServiceUnavailable)
 			return

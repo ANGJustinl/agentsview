@@ -28,6 +28,9 @@ type ChangedPathSyncResult struct {
 // journal's cache invalidation was consumed.
 type ChangedPathSyncOptions struct {
 	ForceFullParse ChangedPathPruneScope
+	// AcceptWaitingCodexParents is for a durable Fleet mirror. A separately
+	// uploaded parent can wake the already written child.
+	AcceptWaitingCodexParents bool
 }
 
 // SyncChangedPathPlanContext processes exact sources and explicitly selected
@@ -231,7 +234,7 @@ func (e *Engine) SyncChangedPathPlanWithOptionsContext(
 	if err := ctx.Err(); err != nil {
 		return result, err
 	}
-	if !processingComplete {
+	if !processingComplete && !(options.AcceptWaitingCodexParents && processErr == nil && e.fleetAwaitingCodexParents(ctx, stats)) {
 		return result, errors.Join(processErr, fmt.Errorf(
 			"changed-path plan sync incomplete: %d source or archive failures",
 			stats.Failed,

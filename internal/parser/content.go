@@ -20,14 +20,14 @@ import (
 func ExtractTextContent(
 	ctx context.Context, content gjson.Result,
 ) (string, string, string, bool, bool, []ParsedToolCall, []ParsedToolResult) {
-	return extractTextContent(ctx, content, parseToolResult)
+	return extractTextContent(ctx, content, parseToolResult, false)
 }
 
 // extractTextContent is ExtractTextContent with the caller's reader for
 // tool_result blocks.
 func extractTextContent(
 	ctx context.Context, content gjson.Result,
-	toolResult func(gjson.Result) (ParsedToolResult, bool),
+	toolResult func(gjson.Result) (ParsedToolResult, bool), claudeUserImages bool,
 ) (string, string, string, bool, bool, []ParsedToolCall, []ParsedToolResult) {
 	if content.Type == gjson.String {
 		s := strings.Clone(content.Str)
@@ -47,6 +47,7 @@ func extractTextContent(
 		hasThinking   bool
 		hasToolUse    bool
 	)
+	bridgeImages := -1
 	content.ForEach(func(_, block gjson.Result) bool {
 		switch block.Get("type").Str {
 		case "text":
@@ -54,6 +55,19 @@ func extractTextContent(
 			if text != "" {
 				parts = append(parts, text)
 				dialogueParts = append(dialogueParts, text)
+			}
+		case "image":
+			if claudeUserImages {
+				if bridgeImages < 0 {
+					bridgeImages = claudeBridgeImageCount(content)
+				}
+				if bridgeImages > 0 {
+					bridgeImages--
+				} else {
+					image := sourceImageLink("", block.Get("source.path").Str)
+					parts = append(parts, image)
+					dialogueParts = append(dialogueParts, image)
+				}
 			}
 		case "thinking":
 			thinking := block.Get("thinking").Str

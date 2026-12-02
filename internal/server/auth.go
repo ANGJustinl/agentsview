@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"go.kenn.io/agentsview/internal/fleet"
 	"go.kenn.io/agentsview/internal/rawsync"
 )
 
@@ -94,7 +95,20 @@ func (s *Server) authMiddlewareRequired(next http.Handler, force bool) http.Hand
 			return
 		}
 
-		// Read config once for all checks below.
+		if !force && (r.Method == http.MethodPost && (r.URL.Path == fleetCheckin || r.URL.Path == fleet.CollectionPath) || isFleetImageRequest(r)) {
+			id := r.Header.Get("X-Device-ID")
+			token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+			if !ok || !s.fleetStore(r.Context()).Authorized(id, token) {
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+			// A non-browser worker does not send Origin. This identity applies
+			// only to the exact fleet method/path checked above.
+			r = r.WithContext(context.WithValue(r.Context(), ctxKeyRemoteAuth, true))
+			next.ServeHTTP(w, r)
+			return
+		}
+		// Read instance-wide auth config once for the remaining routes.
 		s.mu.RLock()
 		token := s.cfg.AuthToken
 		authRequired := force || s.cfg.RequireAuth

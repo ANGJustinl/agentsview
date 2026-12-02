@@ -25,9 +25,11 @@
     searchable?: boolean;
     sortNewestFirst?: boolean;
     divider?: { ordinal: number; label: string };
+    /** Estimated thinking time per message id. */
+    thinkingMs?: Map<number, number>;
   }
 
-  let { messages, timestamp, searchable = false, sortNewestFirst = false, divider }: Props = $props();
+  let { messages, timestamp, searchable = false, sortNewestFirst = false, divider, thinkingMs }: Props = $props();
   let copied = $state(false);
 
   function messageToolCount(message: Message): number {
@@ -101,7 +103,7 @@
         <div class="member-link"><MessageLinkButton sessionId={message.session_id} ordinal={message.ordinal} /></div>
         {#if ui.isBlockVisible("thinking")}
           {#each collectSearchBlocks(message).filter((block) => block.kind === "thinking") as block (block.key)}
-            <ThinkingBlock content={block.text} searchKey={searchable ? block.key : undefined} />
+            <ThinkingBlock content={block.text} searchKey={searchable ? block.key : undefined} durationMs={thinkingMs?.get(message.id)} />
           {/each}
         {/if}
         {#if calls.length === 1}

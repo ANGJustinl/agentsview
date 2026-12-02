@@ -5,13 +5,16 @@
   import SearchMatchCount from "./SearchMatchCount.svelte";
   import { ChevronRightIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
+  import { formatDuration } from "../../utils/duration.js";
 
   interface Props {
     content: string;
     searchKey?: string;
+    /** Estimated thinking time; without it the label stays plain "Thinking". */
+    durationMs?: number;
   }
 
-  let { content, searchKey }: Props = $props();
+  let { content, searchKey, durationMs }: Props = $props();
   let userCollapsed = $state(true);
   let overrideSeq = $state(-1);
   let collapsed = $derived(searchCollapsed(
@@ -32,7 +35,7 @@
     <span class="thinking-chevron" class:open={!collapsed}>
       <ChevronRightIcon size="12" aria-hidden="true" />
     </span>
-    <span class="thinking-label">{m.thinking_block_label()}</span>
+    <span class="thinking-label">{durationMs != null ? m.thinking_block_label_duration({ duration: formatDuration(durationMs) }) : m.thinking_block_label()}</span>
     <SearchMatchCount {searchKey} />
   </button>
   {#if !collapsed}

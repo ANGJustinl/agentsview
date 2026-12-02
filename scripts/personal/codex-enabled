@@ -1,0 +1,3 @@
+#!/usr/bin/env python3
+"""Deny legacy transfers even if the previous forced command is still wired."""
+raise SystemExit(1)

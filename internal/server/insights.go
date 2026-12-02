@@ -174,6 +174,12 @@ func (s *Server) humaGenerateCannedInsight(
 			"date_to must be >= date_from")
 	}
 	if kind == insight.CannedFrictionReview {
+		s.mu.RLock()
+		enabled := s.cfg.PageEnabled("friction")
+		s.mu.RUnlock()
+		if !enabled {
+			return nil, apiError(http.StatusNotFound, "feature disabled")
+		}
 		if err := s.validateFrictionReviewRequest(ctx, req); err != nil {
 			return nil, err
 		}
@@ -213,6 +219,14 @@ func (s *Server) generateCannedInsight(
 	req generateInsightRequest,
 	filters insight.CannedSessionFilters,
 ) {
+	if kind == insight.CannedFrictionReview {
+		work, finish, ok := s.beginFrictionWork(ctx, true)
+		if !ok {
+			return
+		}
+		defer finish()
+		ctx = work
+	}
 	sendJSON := func(event string, v any) bool {
 		return stream.SendJSON(event, v)
 	}

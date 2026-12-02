@@ -103,6 +103,7 @@ class SettingsStore {
   readOnly: boolean = $state(false);
   chartPalette: ChartPalette = $state(DEFAULT_CHART_PALETTE);
   toolResultImages: ToolResultImagesPolicy = $state("keep");
+  fleetUploadEmbeddedImages = $state(false);
   loaded: boolean = $state(false);
   loading: boolean = $state(false);
   saving: boolean = $state(false);
@@ -197,6 +198,7 @@ class SettingsStore {
     this.restartRequired = data.restart_required === true;
     // A response without the field, including every fixture that predates
     // it, reads as the default keep policy instead of failing the load.
+    this.fleetUploadEmbeddedImages = data.fleet_upload_embedded_images === true;
     this.toolResultImages =
       data.tool_result_images === "drop" || data.tool_result_images === "offload"
         ? data.tool_result_images

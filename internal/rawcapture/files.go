@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/klauspost/compress/zstd"
 	"go.kenn.io/agentsview/internal/parser"
 	"go.kenn.io/agentsview/internal/rawcheckpoint"
 	"go.kenn.io/agentsview/internal/rawsync"
@@ -163,6 +164,9 @@ func (c *Capturer) captureFile(
 	ctx context.Context,
 	observed observedCaptureEntry,
 ) (entry rawcheckpoint.CapturedEntry, installed bool, resultErr error) {
+	if observed.projectedAppend {
+		return c.captureProjectedFile(ctx, observed, rawcheckpoint.CapturedEntry{Path: observed.planned.Path, Appendable: true}, 0)
+	}
 	if err := ctx.Err(); err != nil {
 		return rawcheckpoint.CapturedEntry{}, false, err
 	}
@@ -197,7 +201,17 @@ func (c *Capturer) captureFile(
 	}()
 
 	hash := sha256.New()
-	written, err := copyContext(ctx, io.MultiWriter(temporary, hash), source)
+	written := before.Size()
+	objectHash := sha256.New()
+	dst := io.MultiWriter(temporary, objectHash)
+	if observed.projection == "" {
+		written, err = copyContext(ctx, io.MultiWriter(dst, hash), source)
+	} else {
+		err = projectCaptureLog(ctx, dst, io.TeeReader(source, hash), planned.Path, observed.projection)
+		if err == nil {
+			written, err = temporary.Seek(0, io.SeekCurrent)
+		}
+	}
 	if err != nil {
 		temporary.Close()
 		return rawcheckpoint.CapturedEntry{}, false, fmt.Errorf(
@@ -235,17 +249,17 @@ func (c *Capturer) captureFile(
 	_ = afterFile.Close()
 	if pathErr != nil || !os.SameFile(before, afterPath) || !stableFileInfo(before, afterHandle) ||
 		afterIdentity != beforeIdentity ||
-		written != before.Size() {
+		(observed.projection == "" && written != before.Size()) {
 		return rawcheckpoint.CapturedEntry{}, false, ErrSourceChanged
 	}
 	verifiedDigest, verifiedBytes, err := hashScopedFileContext(
 		ctx, observed.root, observed.relative,
 	)
-	if err != nil || verifiedBytes != written || verifiedDigest != digest {
+	if err != nil || verifiedBytes != before.Size() || verifiedDigest != digest {
 		return rawcheckpoint.CapturedEntry{}, false, ErrSourceChanged
 	}
 
-	ref, err := rawsync.NewObjectRef(digest, written)
+	ref, err := rawsync.NewObjectRef(hex.EncodeToString(objectHash.Sum(nil)), written)
 	if err != nil {
 		return rawcheckpoint.CapturedEntry{}, false, err
 	}
@@ -260,6 +274,88 @@ func (c *Capturer) captureFile(
 	}
 	installed, err = c.installObject(ctx, temporaryPath, ref)
 	return entry, installed, err
+}
+
+// Keep the source cursor and its bounded checksum independent of the
+// projected object's length and content digest.
+func projectedTail(ctx context.Context, source io.ReaderAt, end int64) (string, error) {
+	const window = 64 << 10
+	start := max(0, end-window)
+	hash := sha256.New()
+	n, err := copyContext(ctx, hash, io.NewSectionReader(source, start, end-start))
+	if err == nil && n != end-start {
+		err = ErrSourceChanged
+	}
+	return hex.EncodeToString(hash.Sum(nil)), err
+}
+
+func (c *Capturer) captureProjectedFile(ctx context.Context, observed observedCaptureEntry, base rawcheckpoint.CapturedEntry, offset int64) (rawcheckpoint.CapturedEntry, bool, error) {
+	end := observed.info.Size()
+	if offset > 0 {
+		hash, err := projectedTail(ctx, observed.file, offset)
+		if err != nil || hash != base.PrefixSHA256 {
+			return rawcheckpoint.CapturedEntry{}, false, ErrSourceChanged
+		}
+	}
+	if end > 0 {
+		var last [1]byte
+		if _, err := observed.file.ReadAt(last[:], end-1); err != nil || last[0] != '\n' {
+			return rawcheckpoint.CapturedEntry{}, false, ErrSourceChanged
+		}
+	}
+	tail, err := projectedTail(ctx, observed.file, end)
+	if err != nil {
+		return rawcheckpoint.CapturedEntry{}, false, err
+	}
+	out, err := os.CreateTemp(c.store.CaptureTempDir(), "projected-*")
+	if err != nil {
+		return rawcheckpoint.CapturedEntry{}, false, sanitizeFilesystemError(err)
+	}
+	defer os.Remove(out.Name())
+	h := sha256.New()
+	err = parser.ProjectFleetImageJSONL(ctx, io.MultiWriter(out, h), io.NewSectionReader(observed.file, offset, end-offset), observed.projection)
+	length, seekErr := out.Seek(0, io.SeekCurrent)
+	if err == nil && seekErr == nil {
+		err = out.Sync()
+	}
+	if err = errors.Join(err, seekErr, out.Close()); err != nil {
+		return rawcheckpoint.CapturedEntry{}, false, sanitizeFilesystemError(err)
+	}
+	if c.capturePhase != nil {
+		c.capturePhase(capturePhaseAfterRead, observed.planned.LocalPath)
+	}
+	ref, err := rawsync.NewObjectRef(hex.EncodeToString(h.Sum(nil)), length)
+	if err != nil {
+		return rawcheckpoint.CapturedEntry{}, false, err
+	}
+	base.Length += length
+	base.ModTimeNS = observed.info.ModTime().UnixNano()
+	base.FileIdentity = observed.identity
+	base.PrefixSHA256 = tail
+	base.Objects = append(base.Objects, ref)
+	installed, err := c.installObject(ctx, out.Name(), ref)
+	return base, installed, err
+}
+
+func projectedLogPath(path string) bool {
+	path = strings.ToLower(path)
+	return strings.HasSuffix(path, ".jsonl") || strings.HasSuffix(path, ".jsonl.zst") || strings.HasSuffix(path, ".jsonl.zstd")
+}
+
+func projectCaptureLog(ctx context.Context, dst io.Writer, source io.Reader, path string, agent parser.AgentType) error {
+	if strings.EqualFold(filepath.Ext(path), ".jsonl") {
+		return parser.ProjectFleetImageJSONL(ctx, dst, source, agent)
+	}
+	decoder, err := zstd.NewReader(source, zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxMemory(128<<20))
+	if err != nil {
+		return err
+	}
+	defer decoder.Close()
+	encoder, err := zstd.NewWriter(dst, zstd.WithEncoderConcurrency(1))
+	if err != nil {
+		return err
+	}
+	return errors.Join(parser.ProjectFleetImageJSONL(ctx, encoder, decoder, agent), encoder.Close())
 }
 
 func (c *Capturer) captureAppendFile(
@@ -447,8 +543,15 @@ func (c *Capturer) verifyCapturedFile(
 		identity == "" || identity != observed.identity || identity != captured.fileIdentity {
 		return ErrSourceChanged
 	}
-	hash := sha256.New()
-	length, err := copyContext(ctx, hash, file)
+	length := captured.length
+	var digest string
+	if observed.projectedAppend {
+		digest, err = projectedTail(ctx, file, length)
+	} else {
+		hash := sha256.New()
+		length, err = copyContext(ctx, hash, file)
+		digest = hex.EncodeToString(hash.Sum(nil))
+	}
 	if err != nil {
 		return fmt.Errorf("rawcapture: validate %q: %w", planned.Path, sanitizeFilesystemError(err))
 	}
@@ -468,7 +571,7 @@ func (c *Capturer) verifyCapturedFile(
 	_ = afterFile.Close()
 	if pathErr != nil || !os.SameFile(before, afterPath) || !stableFileInfo(before, afterHandle) ||
 		afterIdentity != identity ||
-		length != captured.length || hex.EncodeToString(hash.Sum(nil)) != captured.prefixSHA256 {
+		length != captured.length || digest != captured.prefixSHA256 {
 		return ErrSourceChanged
 	}
 	return nil

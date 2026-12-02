@@ -143,6 +143,9 @@ func (s *Server) humaRawSyncMissingObjects(
 	if err != nil {
 		return nil, err
 	}
+	if s.hostedFleet != nil && !s.fleetAllowed(ctx, identity.DeviceID, string(in.Body.Provider), "") {
+		return nil, apiError(http.StatusForbidden, "device source is disabled")
+	}
 	missing, err := s.rawSyncCustody.MissingObjects(
 		ctx, identity, in.Body.Provider, in.Body.Objects,
 	)
@@ -173,6 +176,13 @@ func (s *Server) humaRawSyncManifest(
 	identity, err := rawSyncIdentityFromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if s.hostedFleet != nil {
+		s.settingsApplyMu.Lock()
+		defer s.settingsApplyMu.Unlock()
+		if !s.fleetAllowed(ctx, identity.DeviceID, string(in.Body.Provider), "") {
+			return nil, apiError(http.StatusForbidden, "device source is disabled")
+		}
 	}
 	result, err := s.rawSyncCustody.CommitManifest(ctx, identity, in.Body)
 	if err != nil {

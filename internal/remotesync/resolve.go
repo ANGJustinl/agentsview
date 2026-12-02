@@ -22,6 +22,10 @@ import (
 // clears. Failing closed matches how manifest walks already treat
 // read errors under dir-scoped roots.
 func ResolveTargets(ctx context.Context, cfg config.Config) (TargetSet, error) {
+	return resolveTargets(ctx, cfg, "")
+}
+
+func resolveTargets(ctx context.Context, cfg config.Config, selected parser.AgentType) (TargetSet, error) {
 	dirs := make(map[parser.AgentType][]string)
 	files := make(map[parser.AgentType][]string)
 	providerExtraFiles := make(map[parser.AgentType][]string)
@@ -31,6 +35,12 @@ func ResolveTargets(ctx context.Context, cfg config.Config) (TargetSet, error) {
 		def := factory.Definition()
 		resolvedDirs := cfg.ResolveDirs(def.Type)
 		if def.RemoteHostSyncBlocked() {
+			for _, dir := range resolvedDirs {
+				forbiddenRoots = appendUniqueForbiddenRoot(forbiddenRoots, dir)
+			}
+			continue
+		}
+		if selected != "" && (def.Type != selected || cfg.AgentDisabled(def.Type)) {
 			for _, dir := range resolvedDirs {
 				forbiddenRoots = appendUniqueForbiddenRoot(forbiddenRoots, dir)
 			}

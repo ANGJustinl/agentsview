@@ -15,7 +15,14 @@ export { truncate } from "@kenn-io/kit-ui/utils/time";
  * lines up and never mixes full and compact forms.
  */
 export function formatCount(value: number): string {
-  return kitFormatCount(value, getLocale());
+  const locale = getLocale();
+  const out = kitFormatCount(value, locale);
+  // Chinese and Japanese compact notation only abbreviates from 10,000 (万), so
+  // the kit's forced one decimal turns 6816 into "6816.0". When the compact form
+  // added no unit, show the plain number instead.
+  return /^[\d.,\s -]+$/.test(out)
+    ? new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)
+    : out;
 }
 
 const MINUTE = 60;

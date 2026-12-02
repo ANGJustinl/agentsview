@@ -187,6 +187,31 @@ func TestServeStartsUsageCacheBackfill(t *testing.T) {
 	close(recorder.release)
 }
 
+func TestPersonalRestartRespectsWorkerOwnership(t *testing.T) {
+	dir := t.TempDir()
+	cfg := config.Config{DataDir: dir}
+	for _, pages := range [][]string{{"desk"}, {"desk", "activity"}} {
+		require.NoError(t, cfg.SaveSettings(map[string]any{"personal_pages": pages}))
+		reloaded, err := config.LoadReadOnlyAt(dir)
+		require.NoError(t, err)
+		reloaded.Friction.Enabled = true
+		for boot := 0; boot < 2; boot++ {
+			runner, wait := startFrictionReview(t.Context(), reloaded, readOnlyFrictionStore{}, nil)
+			require.Nil(t, runner)
+			wait()
+			rec := &usageCacheBackfillRecorder{started: make(chan struct{}), release: make(chan struct{}), waited: make(chan struct{})}
+			close(rec.release)
+			startConfiguredUsageBackfill(t.Context(), reloaded, rec, server.NewIdleTracker(time.Minute, func() {}))
+			select {
+			case <-rec.started:
+				require.Contains(t, pages, "activity")
+			default:
+				require.NotContains(t, pages, "activity")
+			}
+		}
+	}
+}
+
 // Foreground servers and daemons with idle timeout disabled pass a nil
 // tracker; the backfill must still start and join its wait goroutine.
 func TestServeStartsUsageCacheBackfillWithoutIdleTracker(t *testing.T) {

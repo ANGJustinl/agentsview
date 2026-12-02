@@ -42,7 +42,7 @@ func sqliteSnapshotConnectionIdentity(connection *sql.Conn) (string, error) {
 		}
 		name := tls.Alloc(5)
 		defer tls.Free(5)
-		copy(unsafe.Slice((*byte)(unsafe.Pointer(name)), 5), "main\x00")
+		copy(libc.GoBytes(name, 5), "main\x00")
 		var identityErr error
 		identity, identityErr = sqliteSnapshotModerncConnectionIdentity(
 			tls, database, name,

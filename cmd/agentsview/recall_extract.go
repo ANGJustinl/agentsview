@@ -153,6 +153,9 @@ func buildExtractManager(
 func setupRecallExtraction(
 	ctx context.Context, cfg config.Config, database *db.DB, idle *server.IdleTracker,
 ) (*extractScheduler, error) {
+	if !cfg.PageEnabled("recall") {
+		return nil, nil
+	}
 	if !cfg.Recall.Extract.Enabled {
 		database.SetExtractCandidateFindingsAllowed(
 			cfg.Recall.Extract.AllowCandidateFindings())

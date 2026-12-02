@@ -71,6 +71,20 @@ func TestNewServer_RegistersReadOnlyTools(t *testing.T) {
 	}
 }
 
+func TestPersonalPolicyAppliesToConnectedClient(t *testing.T) {
+	store := dbtest.OpenTestDB(t)
+	enabled := true
+	srv := newServer(ServeOptions{Service: service.NewDirectBackend(store, nil, withTestDocbank()), PageEnabled: func(string) bool { return enabled }})
+	server, client := newInMemoryPair(t, srv)
+	defer server.Close()
+	defer client.Close()
+	enabled = false
+	for _, tool := range []string{ToolGetUsageSummary, ToolGetActivityReport, ToolGetQualitySignals, ToolGetFrictionDigest, ToolListRecall, ToolGetRecentEdits} {
+		_, err := client.CallTool(t.Context(), callParams(tool, nil))
+		require.ErrorContains(t, err, "feature disabled", tool)
+	}
+}
+
 func TestNewServer_MemoryProfileRegistersOnlyEvidenceTools(t *testing.T) {
 	d := dbtest.OpenTestDB(t)
 	srv := newServer(ServeOptions{

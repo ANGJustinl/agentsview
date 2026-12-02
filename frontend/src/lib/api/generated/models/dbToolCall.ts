@@ -11,6 +11,8 @@ export interface DbToolCall {
   result_content_length?: number;
   result_events?: DbToolResultEvent[];
   skill_name?: string;
+  /** On-demand original image for a file-reading step */
+  source_image_url?: string;
   subagent_session_id?: string;
   tool_name: string;
   tool_use_id?: string;

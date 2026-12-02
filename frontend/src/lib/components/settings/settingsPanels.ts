@@ -5,6 +5,7 @@ import {
   GlobeIcon,
   ImageIcon,
   LanguagesIcon,
+  MonitorIcon,
   PaletteIcon,
   PlugIcon,
   SparklesIcon,
@@ -13,6 +14,8 @@ import {
 import GithubIcon from "../shared/GithubIcon.svelte";
 
 export type SettingsPanelId =
+  | "personal"
+  | "personal-devices"
   | "appearance"
   | "language"
   | "date-ranges"
@@ -55,6 +58,15 @@ export function settingsPanels(): SettingsPanelMeta[] {
         m.appearance_reading_width(),
         m.appearance_always_show_year(),
       ].join(" "),
+    },
+    {
+      id: "personal",
+      icon: PlugIcon,
+      label: m.personal_instance(),
+      title: m.personal_instance(),
+      description: m.personal_instance_description(),
+      group: preferences,
+      keywords: m.personal_search_keywords_instance(),
     },
     {
       id: "language",
@@ -127,6 +139,15 @@ export function settingsPanels(): SettingsPanelMeta[] {
       description: m.settings_remote_description(),
       group: connections,
       keywords: m.settings_search_keywords_remote_access(),
+    },
+    {
+      id: "personal-devices",
+      icon: MonitorIcon,
+      label: m.personal_devices_section(),
+      title: m.personal_devices(),
+      description: m.personal_devices_description(),
+      group: connections,
+      keywords: m.personal_search_keywords_devices(),
     },
   ];
 }

@@ -580,7 +580,7 @@ func (b *codexSessionBuilder) handleResponseItem(ctx context.Context,
 		if isCodexTurnAbortedMessage(content) {
 			b.markFirstUserReplayPossible()
 		}
-		content = preprocessCodexUserTextBlocks(extractCodexTextBlocks(payload), !b.firstUserSeen)
+		content = formatCodexUserContent(payload, !b.firstUserSeen)
 	}
 	if strings.TrimSpace(content) == "" {
 		return
@@ -962,6 +962,9 @@ func (b *codexSessionBuilder) handleImageGenerationCall(ctx context.Context,
 	callID := strings.Clone(payload.Get("id").Str)
 	inputJSON := payload.Raw
 	image, hasImage := generatedImageResult(payload.Get("result").Str)
+	if label := payload.Get("fleet_image_label").Str; label != "" {
+		image = label
+	}
 	// A result attaches to its call by id, so an item without one keeps the
 	// image in its input.
 	if hasImage && callID != "" {
@@ -992,7 +995,7 @@ func (b *codexSessionBuilder) handleImageGenerationCall(ctx context.Context,
 			Rendering: content,
 		}},
 	})
-	if !hasImage || callID == "" {
+	if image == "" || callID == "" {
 		return
 	}
 	b.sink.AppendToolResultEvent(ctx, callID, &ParsedToolCallPosition{
@@ -1022,7 +1025,8 @@ func (b *codexSessionBuilder) handleFunctionCallOutput(ctx context.Context,
 		}
 	}
 
-	switch b.toolCallNameForOutput(callID) {
+	toolName := b.toolCallNameForOutput(callID)
+	switch toolName {
 	case "spawn_agent":
 		agentID := strings.Clone(strings.TrimSpace(output.Get("agent_id").Str))
 		if agentID == "" {
@@ -1056,6 +1060,9 @@ func (b *codexSessionBuilder) handleFunctionCallOutput(ctx context.Context,
 			return true
 		})
 	default:
+		if toolName == "view_image" || toolName == "functions.view_image" {
+			raw = viewedImageOutput(output, raw)
+		}
 		if text := strings.TrimSpace(raw); text != "" {
 			source := "function_call_output"
 			status := ""
@@ -1846,22 +1853,91 @@ func codexAgentPathLeaf(agentPath string) string {
 	return trimmed
 }
 
-// preprocessCodexUserTextBlocks removes recognized injected context from each
-// block before display and prompt classification. Plugin
-// discovery remains initial-only so later user quotations are preserved.
-func preprocessCodexUserTextBlocks(texts []string, initial bool) string {
-	if initial && len(texts) > 0 {
-		texts[0] = stripCodexRecommendedPlugins(texts[0])
-	}
-	kept := texts[:0]
-	for _, text := range texts {
-		text = stripCodexSystemPrefix(text)
-		if strings.TrimSpace(text) == "" || isCodexSystemMessage(text) {
-			continue
+func formatCodexUserContent(payload gjson.Result, initial bool) string {
+	var parts []string
+	var name, path string
+	flushTag := func() {
+		if name != "" || path != "" {
+			parts = append(parts, sourceImageLink(name, path))
+			name, path = "", ""
 		}
-		kept = append(kept, text)
 	}
-	return strings.Join(kept, "\n")
+	payload.Get("content").ForEach(func(_, block gjson.Result) bool {
+		switch block.Get("type").Str {
+		case "input_text", "output_text", "text":
+			text := block.Get("text").Str
+			if text == "" {
+				return true
+			}
+			// Strip plugin discovery from the initial text block only.
+			if initial {
+				text = stripCodexRecommendedPlugins(text)
+				initial = false
+			}
+			flushTag()
+			text = stripCodexSystemPrefix(stripCodexAttachmentEnvelope(text))
+			if isCodexImageTagBlock(text) {
+				if tag := attachmentImageTag.FindStringSubmatch(text); tag != nil {
+					name, path = tag[1], tag[2]
+				}
+			} else if strings.TrimSpace(text) != "" && !isCodexSystemMessage(text) {
+				parts = append(parts, text)
+			}
+		case "input_image", "image_url":
+			if name != "" || path != "" {
+				flushTag()
+				break
+			}
+			source := firstNonEmptyJSONLString(block.Get("path").Str, block.Get("image_url.url").Str,
+				block.Get("image_url").Str, block.Get("url").Str)
+			if label := block.Get("fleet_image_label").Str; label != "" && !IsSourceImagePath(source) {
+				parts = append(parts, label)
+				break
+			}
+			parts = append(parts, sourceImageLink("", source))
+		}
+		return true
+	})
+	flushTag()
+	return strings.Join(parts, "\n")
+}
+
+// Codex Desktop wraps a prompt that carries attachments in a markdown
+// envelope listing the files, then the typed text under "## My request:".
+// The image itself travels as its own input_image block, so only the typed
+// request is user-authored text.
+const codexAttachmentHeader = "# Files mentioned by the user:"
+
+// codexRequestMarkerRe matches the heading that introduces the typed request.
+// Current Codex Desktop writes "## My request:"; older builds wrote
+// "## My request for Codex:".
+var codexRequestMarkerRe = regexp.MustCompile(`(?m)^## My request(?: for Codex)?:[ \t]*$`)
+
+// codexImageTagBlockRe matches the standalone text blocks Codex Desktop
+// emits around an input_image: the opening `<image name=... path=...>`
+// tag and the bare closing `</image>`.
+var codexImageTagBlockRe = regexp.MustCompile(
+	`^\s*(?:<image\s[^>]*>|</image>)\s*$`,
+)
+
+// stripCodexAttachmentEnvelope returns the typed request from a Codex
+// Desktop attachment envelope. Text without the envelope header, or with
+// the header but no request marker, is returned unchanged so a prompt that
+// merely quotes the header is never truncated.
+func stripCodexAttachmentEnvelope(content string) string {
+	trimmed := strings.TrimLeft(content, " \t\r\n")
+	if !strings.HasPrefix(trimmed, codexAttachmentHeader) {
+		return content
+	}
+	loc := codexRequestMarkerRe.FindStringIndex(trimmed)
+	if loc == nil {
+		return content
+	}
+	return strings.TrimSpace(trimmed[loc[1]:])
+}
+
+func isCodexImageTagBlock(content string) bool {
+	return codexImageTagBlockRe.MatchString(content)
 }
 
 // IsCodexExecSessionFile reports whether any session_meta

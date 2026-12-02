@@ -180,6 +180,42 @@ const frictionReviewEnvelope = `{
 
 const frictionReviewRequest = `{"type":"llm_canned","kind":"friction_review","llm_opt_in":true,"agent":"claude","date_from":"2025-01-15","date_to":"2025-01-15"}`
 
+func TestPersonalDisableInFlightFrictionSummary(t *testing.T) {
+	started, drained := make(chan struct{}), make(chan struct{})
+	var calls atomic.Int32
+	te := setupWithServerOpts(t, []server.Option{server.WithGenerateFunc(func(ctx context.Context, _, _ string) (insight.Result, error) {
+		calls.Add(1)
+		close(started)
+		select {
+		case <-ctx.Done():
+			return insight.Result{}, ctx.Err()
+		case <-time.After(10 * time.Second):
+			return insight.Result{}, context.DeadlineExceeded
+		}
+	})})
+	seedFrictionReviewDigest(t, te)
+	before, err := te.db.ListInsights(t.Context(), db.InsightFilter{})
+	require.NoError(t, err)
+	go func() { defer close(drained); te.post(t, "/api/v1/insights/generate", frictionReviewRequest) }()
+	select {
+	case <-started:
+	case <-time.After(10 * time.Second):
+		t.Fatal("generator was not called")
+	}
+	w := te.put(t, "/api/v1/personal/settings", `{"pages":["recall","desk"],"providers":[]}`)
+	assertStatus(t, w, http.StatusOK)
+	select {
+	case <-drained:
+	case <-time.After(3 * time.Second):
+		t.Fatal("generation not drained")
+	}
+	assertStatus(t, te.post(t, "/api/v1/insights/generate", frictionReviewRequest), http.StatusNotFound)
+	require.EqualValues(t, 1, calls.Load())
+	after, err := te.db.ListInsights(t.Context(), db.InsightFilter{})
+	require.NoError(t, err)
+	require.Len(t, after, len(before))
+}
+
 func newFrictionReviewEnv(t *testing.T, calls *atomic.Int32, prompt *string) *testEnv {
 	t.Helper()
 	te := setupWithServerOpts(t, []server.Option{

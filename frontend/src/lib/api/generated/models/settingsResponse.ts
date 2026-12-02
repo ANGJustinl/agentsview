@@ -12,6 +12,8 @@ export interface SettingsResponse {
   auth_token?: string;
   chart_palette: string;
   disabled_agents: string[];
+  /** Include embedded Codex and Claude images in Fleet uploads */
+  fleet_upload_embedded_images: boolean;
   github_configured: boolean;
   host: string;
   /** Agent CLI used when an insight generation request does not choose one */

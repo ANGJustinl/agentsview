@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { getContext } from "svelte";
   import type { Session } from "../../api/types.js";
-import type { DbMessage as Message } from "../../api/generated/index.js";
+  import type { DbMessage as Message } from "../../api/generated/index.js";
   import type { DbCallTiming as CallTiming, DbTurnTiming as TurnTiming } from "../../api/generated/index.js";
   import { parseContent, parseSkillInvocation, enrichSegments } from "../../utils/content-parser.js";
   import { isSkillInvocationMessage } from "../../utils/messages.js";
@@ -32,12 +33,15 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
   import { searchBlock } from "../../search/session-block.svelte.js";
   import { highlightCodeFences } from "../../utils/highlight-fences.js";
   import { loadAssetImages, renderMarkdown } from "../../utils/markdown.js";
+  import { sourceImageDeviceKey } from "../../utils/session-images.js";
+  import { sessionMachineDisplay } from "../../utils/machines.js";
   import { displayToolName } from "../../utils/toolDisplay.js";
   import { ChevronDownIcon, ChevronRightIcon, CirclePlayIcon, PinIcon } from "../../icons.js";
   import { m } from "../../i18n/index.js";
 
   interface Props {
     message: Message;
+    bodyText?: string;
     /** Skill expansion that preceded this user message, shown as a disclosure. */
     skillMessage?: Message;
     session?: Session | null;
@@ -45,18 +49,23 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
     searchOrdinal?: number;
     compact?: boolean;
     allowMutations?: boolean;
+    thinkingMs?: number;
     revealed?: boolean;
   }
-  let { message, skillMessage, session, isSubagentContext = false, searchOrdinal, compact = false, allowMutations = true, revealed = false }: Props = $props();
+  let { message, bodyText, thinkingMs, skillMessage, session, isSubagentContext = false, searchOrdinal, compact = false, allowMutations = true, revealed = false }: Props = $props();
   /** A skill row holds one opaque body, so read it from the outer envelope. */
   function skillSegments(msg: Message) {
     if (!isSkillInvocationMessage(msg)) return null;
     const segment = parseSkillInvocation(msg.content);
     return segment ? [segment] : null;
   }
+  const deskImageDevice = getContext<(() => string) | undefined>(sourceImageDeviceKey);
+  let imageDevice = $derived(deskImageDevice?.() || (session ? sessionMachineDisplay(session, sessions.machineLabels).label : ""));
   let copied = $state(false);
   let segments = $derived(enrichSegments(
-    skillSegments(message) ?? parseContent(message.content, message.has_tool_use, message.id, message.content_length),
+    bodyText === undefined
+      ? skillSegments(message) ?? parseContent(message.content, message.has_tool_use, message.id, message.content_length)
+      : parseContent(bodyText, message.has_tool_use),
     message.tool_calls,
   ));
   let attachedSkill = $derived(skillMessage ? parseSkillInvocation(skillMessage.content) : null);
@@ -270,7 +279,7 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
         ? undefined : blockKey(activeSearchOrdinal, segment.type, segmentIndex)}
       {#if segment.type === "thinking"}
         {#if blockVisible("thinking")}
-          <ThinkingBlock content={segment.content} {searchKey} />
+          <ThinkingBlock content={segment.content} {searchKey} durationMs={thinkingMs} />
         {/if}
       {:else if segment.type === "tool"}
         <!-- Structured and legacy tool calls are rendered after prose. -->
@@ -327,7 +336,8 @@ import type { DbMessage as Message } from "../../api/generated/index.js";
       {:else}
         {#if showText}
           <div class="text-content markdown" {@attach searchBlock(searchKey)}
-            use:highlightCodeFences={{ content: segment.content }} use:loadAssetImages={segment.content}>
+            use:highlightCodeFences={{ content: segment.content }}
+            use:loadAssetImages={{ content: segment.content, sessionId: message.session_id, ordinal: message.ordinal, device: imageDevice }}>
             {@html renderMarkdown(segment.content, { renderUnknownXmlBlocksAsPreformatted: ui.renderUnknownXmlBlocksAsPreformatted })}
           </div>
         {/if}

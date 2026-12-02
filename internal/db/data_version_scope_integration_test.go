@@ -2259,6 +2259,9 @@ func TestZCodeToolResultImageUpgradeReparsesAndIndexes(t *testing.T) {
 }
 
 func TestRepositoryTouchUpgradeReparsesInPlace(t *testing.T) {
+	version := db.CurrentDataVersion()
+	scope := db.ScopedDataVersionProviders(196, 197)
+	t.Cleanup(db.InstallDataVersionScopesForTest(map[int][]parser.AgentType{version: scope}))
 	for _, tc := range []struct {
 		agent       parser.AgentType
 		unavailable string
@@ -2303,7 +2306,7 @@ func TestRepositoryTouchUpgradeReparsesInPlace(t *testing.T) {
 			require.NoError(t, err)
 			require.Len(t, unaffected, 1)
 			require.NoError(t, database.Update(ctx, func(tx *sql.Tx) error {
-				_, err := tx.ExecContext(ctx, `UPDATE tool_calls SET repository_touches=NULL; UPDATE sessions SET data_version=196; PRAGMA user_version=196`)
+				_, err := tx.ExecContext(ctx, fmt.Sprintf(`UPDATE tool_calls SET repository_touches=NULL; UPDATE sessions SET data_version=%d; PRAGMA user_version=%d`, version-1, version-1))
 				return err
 			}))
 			switch tc.unavailable {
@@ -2343,7 +2346,7 @@ func TestRepositoryTouchUpgradeReparsesInPlace(t *testing.T) {
 			case "checkout":
 				assert.False(t, raw.Valid)
 			}
-			assert.Equal(t, 197, database.GetSessionDataVersion(ctx, "unaffected"))
+			assert.Equal(t, version, database.GetSessionDataVersion(ctx, "unaffected"))
 			unaffectedAfter, err := database.GetAllMessages(ctx, "unaffected")
 			require.NoError(t, err)
 			require.Len(t, unaffectedAfter, 1)

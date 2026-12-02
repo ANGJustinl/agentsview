@@ -3,11 +3,21 @@ package postgres
 import (
 	"context"
 	"fmt"
+
+	"go.kenn.io/agentsview/internal/db"
 )
 
 // A raw session can have several contributing devices. Keep that relation at
 // read time instead of assigning the shared transcript to an arbitrary device.
 var hostedMachineCatalogSQL = hostedMachineRowsSQL("(SELECT * FROM sessions WHERE tenant_id=$1)")
+
+func (h *HostedStore) GetDeskFacets(ctx context.Context, agent, machine, project string) (db.DeskFacets, error) {
+	return db.CountDeskFacets(ctx, h.physical.pg, h.physical.sessionDialect(), agent, machine, project, func(where string) string {
+		return `WITH eligible AS (SELECT id, tenant_id, project, machine, provenance_kind
+			FROM sessions WHERE ` + where + `)
+			SELECT DISTINCT session_id, machine FROM (` + hostedMachineRowsSQL("eligible") + `) AS sources`
+	})
+}
 
 func (h *HostedStore) GetMachines(ctx context.Context, excludeOneShot, excludeAutomated bool) ([]string, error) {
 	query := `SELECT DISTINCT m.machine FROM (` + hostedMachineCatalogSQL + `) m

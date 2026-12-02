@@ -16,6 +16,8 @@
   import { setAuthToken, getAuthToken, setServerUrl, isRemoteConnection } from "../../api/runtime.js";
   import { m } from "../../i18n/index.js";
   import AppearanceSettings from "./AppearanceSettings.svelte";
+  import InstancePanel from "../../personal/InstancePanel.svelte";
+  import DevicesPanel from "../../personal/DevicesPanel.svelte";
   import AgentDirSettings from "./AgentDirSettings.svelte";
   import DateRangeSettings from "./DateRangeSettings.svelte";
   import TerminalSettings from "./TerminalSettings.svelte";
@@ -201,7 +203,11 @@
         {#each panels as meta (meta.id)}
           <div class="settings-panel" hidden={meta.id !== activeId}>
             <SettingsSection title={meta.title} description={meta.description}>
-              {#if meta.id === "appearance"}
+              {#if meta.id === "personal"}
+                {#if meta.id === activeId}<InstancePanel />{/if}
+              {:else if meta.id === "personal-devices"}
+                {#if meta.id === activeId}<DevicesPanel />{/if}
+              {:else if meta.id === "appearance"}
                 <AppearanceSettings />
               {:else if meta.id === "language"}
                 <LanguageSettings />

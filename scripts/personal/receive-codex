@@ -1,0 +1,3 @@
+#!/usr/bin/env python3
+"""Retire the legacy forced command when the Fleet receiver is enabled."""
+raise SystemExit(75)

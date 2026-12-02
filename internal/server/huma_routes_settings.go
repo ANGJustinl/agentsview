@@ -6,11 +6,13 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
 	"go.kenn.io/agentsview/internal/config"
 	"go.kenn.io/agentsview/internal/db"
+	"go.kenn.io/agentsview/internal/fleet"
 	"go.kenn.io/agentsview/internal/parser"
 	syncpkg "go.kenn.io/agentsview/internal/sync"
 
@@ -119,15 +121,16 @@ func (s *Server) humaGetSettings(
 			CustomBin:  tc.CustomBin,
 			CustomArgs: tc.CustomArgs,
 		},
-		Host:                s.cfg.Host,
-		Port:                s.cfg.Port,
-		ChartPalette:        s.cfg.ResolvedChartPalette(),
-		ZoomLevel:           s.cfg.ZoomLevel,
-		ToolResultImages:    toolResultImagesValue(s.cfg.ToolResultImages),
-		InsightDefaultAgent: resolvedInsightDefaultAgent(s.cfg),
-		RequireAuth:         s.cfg.RequireAuth,
-		ReadOnly:            s.db.ReadOnly(),
-		RestartSupported:    s.restartSupported(),
+		Host:                      s.cfg.Host,
+		Port:                      s.cfg.Port,
+		ChartPalette:              s.cfg.ResolvedChartPalette(),
+		ZoomLevel:                 s.cfg.ZoomLevel,
+		ToolResultImages:          toolResultImagesValue(s.cfg.ToolResultImages),
+		FleetUploadEmbeddedImages: s.cfg.FleetUploadEmbeddedImages,
+		InsightDefaultAgent:       resolvedInsightDefaultAgent(s.cfg),
+		RequireAuth:               s.cfg.RequireAuth,
+		ReadOnly:                  s.db.ReadOnly(),
+		RestartSupported:          s.restartSupported(),
 	}
 	if active, ok := s.db.(interface {
 		ToolResultImages() config.ToolResultImages
@@ -173,6 +176,9 @@ func (s *Server) humaUpdateSettings(
 		// SaveSettings revalidates values for callers that bypass the HTTP enum.
 		patch["tool_result_images"] = config.ToolResultImages(*in.Body.ToolResultImages)
 	}
+	if in.Body.FleetUploadEmbeddedImages != nil {
+		patch["fleet_upload_embedded_images"] = *in.Body.FleetUploadEmbeddedImages
+	}
 	if in.Body.DisabledAgents != nil {
 		disabled, err := config.NormalizeDisabledAgents(*in.Body.DisabledAgents)
 		if err != nil {
@@ -196,7 +202,18 @@ func (s *Server) humaUpdateSettings(
 	if len(patch) > 0 {
 		s.settingsApplyMu.Lock()
 		defer s.settingsApplyMu.Unlock()
+		current := s.ConfigSnapshot()
+		nextDisabled, providersChanged := patch["disabled_agents"].([]parser.AgentType)
+		imagesChanged := in.Body.FleetUploadEmbeddedImages != nil &&
+			current.FleetUploadEmbeddedImages != *in.Body.FleetUploadEmbeddedImages
+		s.stopFleetImport("", func(provider string) bool {
+			agent := parser.AgentType(provider)
+			return providersChanged && slices.Contains(current.DisabledAgents, agent) != slices.Contains(nextDisabled, agent) ||
+				imagesChanged && parser.FleetProjectsImages(agent)
+		})
 		s.mu.Lock()
+		previousDisabled := slices.Clone(s.cfg.DisabledAgents)
+		previousImages := s.cfg.FleetUploadEmbeddedImages
 		rollback := s.ingestionRollbackLocked(patch)
 		err := s.cfg.SaveSettings(patch)
 		if err == nil && s.cfg.RequireAuth {
@@ -208,6 +225,19 @@ func (s *Server) humaUpdateSettings(
 		}
 		if err := s.applyIngestionSettings(ctx, rollback); err != nil {
 			return nil, err
+		}
+		if in.Body.DisabledAgents != nil {
+			if err := s.invalidateFleetProviders(ctx, previousDisabled); err != nil {
+				return nil, internalError("saved settings; could not invalidate the fleet policy", err)
+			}
+		}
+		if in.Body.FleetUploadEmbeddedImages != nil && previousImages != *in.Body.FleetUploadEmbeddedImages {
+			store := fleet.Store{Dir: s.ConfigSnapshot().DataDir}
+			if err := store.InvalidateProviders(func(name string) bool {
+				return parser.FleetProjectsImages(parser.AgentType(name))
+			}); err != nil {
+				return nil, internalError("saved settings; could not invalidate the fleet image policy", err)
+			}
 		}
 	}
 	return s.humaGetSettings(ctx, &emptyInput{})

@@ -61,6 +61,26 @@
       {/if}
     </div>
   </div>
+  <div class="setting-row option-row">
+    <span class="setting-label">{m.settings_fleet_embedded_images()}</span>
+    <div class="control-stack">
+      <SegmentedControl
+        options={[
+          { value: "off", label: m.settings_session_providers_disabled() },
+          { value: "on", label: m.settings_session_providers_enabled() },
+        ]}
+        value={settings.fleetUploadEmbeddedImages ? "on" : "off"}
+        ariaLabel={m.settings_fleet_embedded_images()}
+        disabled={settings.saving || settings.readOnly}
+        onchange={async (value) => {
+          const enabled = value === "on";
+          if (enabled === settings.fleetUploadEmbeddedImages) return;
+          await settings.save({ fleet_upload_embedded_images: enabled });
+        }}
+      />
+      <p class="setting-hint">{m.settings_fleet_embedded_images_hint()}</p>
+    </div>
+  </div>
 </div>
 
 <style>

@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -134,6 +135,55 @@ func TestCapturerPersistsStableGenerationWithoutParsing(t *testing.T) {
 	content, err := os.ReadFile(store.ObjectPath(entry.Objects[0]))
 	require.NoError(t, err)
 	assert.Equal(t, []byte("one\n"), content)
+}
+
+func TestCapturerProjectsImageBeforePublishingObject(t *testing.T) {
+	store, _ := openCapturerTestStore(t, 1<<20)
+	log := `{"type":"user","message":{"role":"user","content":[{"type":"text","text":"inspect this"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"aW1hZ2U="}}]}}` + "\n"
+	provider, source, path := captureFileProvider(t, log)
+	capturer := NewWithoutEmbeddedImages(store)
+
+	result, err := capturer.Capture(t.Context(), provider, source)
+	require.NoError(t, err)
+	require.Equal(t, StatusCaptured, result.Status)
+	queued, ok, err := store.NextGeneration(t.Context())
+	require.NoError(t, err)
+	require.True(t, ok)
+	require.Len(t, queued.Entries, 1)
+	entry := queued.Entries[0]
+	require.Len(t, entry.Objects, 1)
+	content, err := os.ReadFile(store.ObjectPath(entry.Objects[0]))
+	require.NoError(t, err)
+	assert.Contains(t, string(content), "inspect this")
+	assert.NotContains(t, string(content), "aW1hZ2U=")
+	assert.Equal(t, int64(len(content)), entry.Length)
+	assert.Equal(t, int64(len(content)), entry.Objects[0].Length)
+	assert.Equal(t, fmt.Sprintf("%x", sha256.Sum256(content)), entry.Objects[0].SHA256)
+	raw, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Equal(t, log, string(raw))
+
+	result, err = capturer.Capture(t.Context(), provider, source)
+	require.NoError(t, err)
+	assert.Equal(t, StatusUnchanged, result.Status)
+
+	incomplete := `{"type":"user","message":{"content":"next"`
+	require.NoError(t, appendFile(path, incomplete))
+	_, err = capturer.Capture(t.Context(), provider, source)
+	require.ErrorIs(t, err, ErrSourceChanged)
+	require.NoError(t, appendFile(path, "}}\n"))
+	next, err := capturer.Capture(t.Context(), provider, source)
+	require.NoError(t, err)
+	require.Equal(t, StatusCaptured, next.Status)
+	base, ok, err := store.CaptureBase(t.Context(), next.Source)
+	require.NoError(t, err)
+	require.True(t, ok)
+	require.Len(t, base.Entries, 1)
+	require.Len(t, base.Entries[0].Objects, 2)
+	assert.Equal(t, entry.Objects[0], base.Entries[0].Objects[0])
+	suffix, err := os.ReadFile(store.ObjectPath(base.Entries[0].Objects[1]))
+	require.NoError(t, err)
+	assert.Equal(t, incomplete+"}}\n", string(suffix))
 }
 
 func TestCapturerClaudeLineageParentGrowthReusesFork(t *testing.T) {
