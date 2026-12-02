@@ -15,11 +15,13 @@ it("reuses A's verified window after B without fetching usage or timing", async 
   const reads: string[] = [];
   vi.spyOn(api, "orvalFetch").mockImplementation(async (path: string) => {
     reads.push(path);
-    if (path.includes("/messages?"))
+    if (path.includes("/messages?")) {
+      const session = path.split("/")[4]!;
       return {
         transcript_revision: "1",
-        messages: [{ ordinal: 0, role: "assistant", content: "verified " + path.split("/")[4] }],
+        messages: [{ ...transcriptMessage(0, "assistant", "verified " + session), id: session === "A" ? 101 : 102, session_id: session }],
       };
+    }
     return { transcript_revision: "1" };
   });
   router.navigate("desk", { session: "A" });
