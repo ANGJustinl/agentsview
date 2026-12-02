@@ -57,7 +57,7 @@ func build(version, keyFile, output, selected string) error {
 	for _, platform := range platforms {
 		target, arch, _ := strings.Cut(platform, "-")
 		prefix := filepath.Join(output, "device-"+platform)
-		cmd := exec.Command("go", "build", "-trimpath", "-ldflags", "-s -w -X main.version="+version+" -X main.releaseKey="+key, "-o", prefix+".bin", "./cmd/agentsview-device")
+		cmd := exec.Command("go", "build", "-tags", "agentsview_device", "-trimpath", "-ldflags", "-s -w -X main.version="+version+" -X main.releaseKey="+key, "-o", prefix+".bin", "./cmd/agentsview-device")
 		cmd.Env = append(slices.DeleteFunc(os.Environ(), func(value string) bool {
 			return strings.HasPrefix(value, "GOOS=") || strings.HasPrefix(value, "GOARCH=") || strings.HasPrefix(value, "CGO_ENABLED=")
 		}), "GOOS="+target, "GOARCH="+arch, "CGO_ENABLED=1")

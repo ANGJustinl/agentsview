@@ -1,3 +1,5 @@
+//go:build !agentsview_device
+
 package rawsync
 
 import (

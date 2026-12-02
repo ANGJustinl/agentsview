@@ -46,7 +46,7 @@ func TestSignedUpdateCycleAndRollback(t *testing.T) {
 	if fixture := os.Getenv("AV_TEST_WORKER_BINARY"); fixture != "" {
 		binary = fixture
 	} else {
-		output, err := exec.CommandContext(t.Context(), "go", "build", "-trimpath", "-ldflags", "-s -w -X main.version="+target+" -X main.releaseKey="+key, "-o", binary, ".").CombinedOutput()
+		output, err := exec.CommandContext(t.Context(), "go", "build", "-tags", "agentsview_device", "-trimpath", "-ldflags", "-s -w -X main.version="+target+" -X main.releaseKey="+key, "-o", binary, ".").CombinedOutput()
 		require.NoError(t, err, "%s", output)
 	}
 	payload, err := os.ReadFile(binary)
