@@ -2,6 +2,8 @@ package parser
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -60,4 +62,50 @@ func TestFleetCodexTrailingNULPadding(t *testing.T) {
 		require.ErrorContains(t, ProjectFleetImageJSONL(t.Context(), &out, strings.NewReader(incomplete), AgentCodex), "incomplete final JSONL record")
 	}
 	require.ErrorContains(t, ProjectFleetImageJSONL(t.Context(), &out, strings.NewReader(input), AgentClaude), "incomplete final JSONL record")
+}
+
+type fleetProjectionTestWriter struct {
+	bytes.Buffer
+	onWrite func()
+}
+
+func (w *fleetProjectionTestWriter) Write(data []byte) (int, error) {
+	if w.onWrite != nil {
+		w.onWrite()
+		w.onWrite = nil
+	}
+	return w.Buffer.Write(data)
+}
+
+func TestFleetGrowingJSONLSnapshot(t *testing.T) {
+	const original = "{\"a\":1}\n{\"b\":2}\n"
+	const added = "{\"c\":3}\n"
+	for _, rewrite := range []bool{false, true} {
+		path := filepath.Join(t.TempDir(), "session.jsonl")
+		require.NoError(t, os.WriteFile(path, []byte(original), 0600))
+		out := &fleetProjectionTestWriter{onWrite: func() {
+			f, err := os.OpenFile(path, os.O_WRONLY, 0)
+			require.NoError(t, err)
+			if rewrite {
+				_, err = f.WriteAt([]byte("9"), 5)
+				require.NoError(t, err)
+			}
+			_, err = f.WriteAt([]byte(added), int64(len(original)))
+			require.NoError(t, err)
+			require.NoError(t, f.Close())
+		}}
+		info, err := ProjectFleetLog(t.Context(), out, path, AgentCodex)
+		if rewrite {
+			require.ErrorContains(t, err, "source changed")
+			continue
+		}
+		require.NoError(t, err)
+		assert.EqualValues(t, len(original), info.Size())
+		assert.Equal(t, original, out.String())
+		out.Reset()
+		info, err = ProjectFleetLog(t.Context(), out, path, AgentCodex)
+		require.NoError(t, err)
+		assert.EqualValues(t, len(original)+len(added), info.Size())
+		assert.Equal(t, original+added, out.String())
+	}
 }

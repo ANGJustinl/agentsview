@@ -16,14 +16,15 @@ import (
 )
 
 type PreparedFleetFile struct {
-	Entry ManifestEntry
-	Path  string
+	Source ManifestEntry // Original bytes captured for the device receipt.
+	Entry  ManifestEntry
+	Path   string
 }
 
 // PrepareFleetFile returns a temporary projected file when required. Its
 // original path and timestamp still identify it in the mirror.
 func PrepareFleetFile(ctx context.Context, dir string, entry ManifestEntry, agent parser.AgentType) (PreparedFleetFile, error) {
-	result := PreparedFleetFile{Entry: entry, Path: entry.Path}
+	result := PreparedFleetFile{Source: entry, Entry: entry, Path: entry.Path}
 	compressed := strings.HasSuffix(entry.Path, ".jsonl.zst")
 	if !parser.FleetProjectsImages(agent) ||
 		(filepath.Base(entry.Path) == "session_index.jsonl" || !compressed && !strings.HasSuffix(entry.Path, ".jsonl")) {
@@ -41,8 +42,9 @@ func PrepareFleetFile(ctx context.Context, dir string, entry ManifestEntry, agen
 			writer = encoder
 		}
 	}
+	var source os.FileInfo
 	if err == nil {
-		err = parser.ProjectFleetLog(ctx, writer, entry.Path, agent)
+		source, err = parser.ProjectFleetLog(ctx, writer, entry.Path, agent)
 	}
 	if encoder != nil {
 		err = errors.Join(err, encoder.Close())
@@ -53,12 +55,10 @@ func PrepareFleetFile(ctx context.Context, dir string, entry ManifestEntry, agen
 		_ = os.Remove(out.Name())
 		return result, err
 	}
-	original, err := os.Stat(entry.Path)
-	if err != nil || original.Size() != entry.Size || original.ModTime().UnixNano() != entry.MtimeNS {
-		_ = os.Remove(out.Name())
-		return result, errors.New("source changed during image projection")
-	}
-	stamp := time.Unix(0, entry.MtimeNS)
+	result.Source.Size = source.Size()
+	result.Source.MtimeNS = source.ModTime().UnixNano()
+	result.Entry.MtimeNS = result.Source.MtimeNS
+	stamp := source.ModTime()
 	if err := os.Chtimes(out.Name(), stamp, stamp); err != nil {
 		_ = os.Remove(out.Name())
 		return result, err

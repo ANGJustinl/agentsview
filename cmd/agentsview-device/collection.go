@@ -175,7 +175,7 @@ func collectProvider(ctx context.Context, c config, cfg avconfig.Config, policy 
 			if previous[entry.Path].ManifestEntry == entry {
 				continue
 			}
-			file := remotesync.PreparedFleetFile{Path: entry.Path, Entry: entry}
+			file := remotesync.PreparedFleetFile{Path: entry.Path, Entry: entry, Source: entry}
 			if pending != nil {
 				file = *pending
 				pending = nil
@@ -196,7 +196,7 @@ func collectProvider(ctx context.Context, c config, cfg avconfig.Config, policy 
 			}
 			files = append(files, entry.Path)
 			prepared = append(prepared, file)
-			checked = append(checked, fleetFileReceipt{ManifestEntry: entry, Directory: export.SourceDirectoryIdentity(agent, entry.Path)})
+			checked = append(checked, fleetFileReceipt{ManifestEntry: file.Source, Directory: export.SourceDirectoryIdentity(agent, entry.Path)})
 			batch.Expected = append(batch.Expected, name)
 			size += file.Entry.Size
 		}

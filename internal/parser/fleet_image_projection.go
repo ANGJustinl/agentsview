@@ -4,12 +4,16 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"strings"
+
+	"go.kenn.io/agentsview/internal/ctxio"
 )
 
 // The projection changes when the wire representation changes. A staged upload
@@ -20,15 +24,57 @@ func FleetProjectsImages(agent AgentType) bool {
 	return agent == AgentCodex || agent == AgentClaude
 }
 
-// ProjectFleetLog opens a bounded source snapshot. Codex's compressed rollouts
-// pass through the same decoder as local ingestion.
-func ProjectFleetLog(ctx context.Context, dst io.Writer, path string, agent AgentType) error {
+// ProjectFleetLog returns the source stamp covered by the projected snapshot.
+func ProjectFleetLog(ctx context.Context, dst io.Writer, path string, agent AgentType) (os.FileInfo, error) {
 	source, err := openCodexRollout(ctx, path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer source.Close()
-	return ProjectFleetImageJSONL(ctx, dst, source.Reader, agent)
+	before := source.Source
+	changed := errors.New("source changed during image projection")
+	named, err := os.Lstat(path)
+	if err != nil || !before.Mode().IsRegular() || !os.SameFile(before, named) {
+		return nil, changed
+	}
+	reader := source.Reader
+	digest := sha256.New()
+	limited := io.LimitedReader{R: source.File, N: before.Size()}
+	if !source.Compressed {
+		reader = io.TeeReader(&limited, digest)
+	}
+	if err := ProjectFleetImageJSONL(ctx, dst, reader, agent); err != nil {
+		return nil, err
+	}
+	after, err := os.Lstat(path)
+	if err != nil || !os.SameFile(before, after) || after.Size() < before.Size() || (!source.Compressed && limited.N != 0) {
+		return nil, changed
+	}
+	if after.Size() == before.Size() {
+		if !before.ModTime().Equal(after.ModTime()) {
+			return nil, changed
+		}
+		return before, nil
+	}
+	// During growth, verify the entire original byte range before acknowledging
+	// it. The next scan will still see the larger source as changed.
+	var last [1]byte
+	if source.Compressed || before.Size() == 0 {
+		return nil, changed
+	}
+	if _, err := source.File.ReadAt(last[:], before.Size()-1); err != nil || last[0] != '\n' {
+		return nil, changed
+	}
+	check := sha256.New()
+	prefix := io.NewSectionReader(source.File, 0, before.Size())
+	n, err := io.Copy(check, ctxio.Reader{Context: ctx, Reader: prefix})
+	if err != nil {
+		return nil, err
+	}
+	if n != before.Size() || !bytes.Equal(digest.Sum(nil), check.Sum(nil)) {
+		return nil, changed
+	}
+	return before, nil
 }
 
 // ProjectFleetImageJSONL preserves native record positions and complete text

@@ -118,3 +118,21 @@ func TestFleetRemovalRequiresReachableSourceDirectory(t *testing.T) {
 	require.NoError(t, os.Mkdir(project, 0700))
 	assert.False(t, export.ConfirmsMissing(parser.AgentClaude, file, directory))
 }
+
+func TestPrepareFleetFileUsesCapturedSourceStamp(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "live.jsonl")
+	const record = "{\"type\":\"event_msg\"}\n"
+	body := record + record
+	require.NoError(t, os.WriteFile(path, []byte(body), 0600))
+	discovered := ManifestEntry{Path: path, Size: int64(len(record)), MtimeNS: 1}
+	prepared, err := PrepareFleetFile(t.Context(), dir, discovered, parser.AgentCodex)
+	require.NoError(t, err)
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	assert.Equal(t, ManifestEntry{Path: path, Size: int64(len(body)), MtimeNS: info.ModTime().UnixNano()}, prepared.Source)
+	projected, err := os.ReadFile(prepared.Path)
+	require.NoError(t, err)
+	assert.Equal(t, body, string(projected))
+	assert.EqualValues(t, len(projected), prepared.Entry.Size)
+}
