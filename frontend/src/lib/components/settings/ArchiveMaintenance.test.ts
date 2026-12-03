@@ -81,3 +81,43 @@ it("recovers a running compaction on page load and renders its result", async ()
     await unmount(view);
   }
 });
+
+it("makes the preview confirmation usable without waiting for Fleet status", async () => {
+  const estimate = {
+    database_bytes: 16384,
+    freelist_bytes: 4096,
+    wal_bytes: 0,
+    shm_bytes: 0,
+    total_bytes: 16384,
+    page_size: 4096,
+    page_count: 4,
+    freelist_count: 1,
+    estimated_database_bytes: 12288,
+    estimated_reclaim_bytes: 4096,
+    staging_required_bytes: 40960,
+  };
+  vi.mocked(DataService.getApiV1DataMaintenance).mockResolvedValue({
+    archive: estimate,
+    available_bytes: 65536,
+    can_start: true,
+    upgrade_pending: false,
+    queue_count: 0,
+    writes_paused: false,
+  });
+  vi.mocked(FleetService.getApiV1FleetDevices)
+    .mockResolvedValueOnce({ devices: [], providers: [] })
+    .mockImplementation(() => new Promise(() => {}));
+  const view = mount(ArchiveMaintenance, { target: document.body });
+  try {
+    const button = (name: string) =>
+      [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === name);
+    await vi.waitFor(() => expect(button("Preview compaction")?.disabled).toBe(false));
+    button("Preview compaction")?.click();
+    await vi.waitFor(() => expect(button("Compact archive")).toBeDefined());
+    button("Compact archive")?.click();
+    expect(DataService.postApiV1DataMaintenanceCompact).toHaveBeenCalledOnce();
+    expect(FleetService.getApiV1FleetDevices).toHaveBeenCalledOnce();
+  } finally {
+    await unmount(view);
+  }
+});

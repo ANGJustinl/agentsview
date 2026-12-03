@@ -93,7 +93,10 @@
       overview = result;
       job = result.job;
       watch(signal);
-      if (confirm && !running && canStart) confirming = true;
+      if (confirm) {
+        if (!running && canStart) confirming = true;
+        return;
+      }
       const fleet = await FleetService.getApiV1FleetDevices({ signal });
       if (!signal.aborted) devices = fleet.devices ?? [];
     } catch (err) {
