@@ -11,7 +11,7 @@
   import { onDestroy } from "svelte";
   import { getLocale, m } from "../../i18n/index.js";
   import { DataService } from "../../api/generated/index";
-  import type { DbCompactResult, DbStripImagesReport } from "../../api/generated/index";
+  import type { DbStripImagesReport } from "../../api/generated/index";
   import { ApiError, isAbortError, isRemoteConnection } from "../../api/runtime.js";
   import { LatestRead } from "../../utils/latest-read.js";
   import { settings } from "../../stores/settings.svelte.js";
@@ -30,9 +30,6 @@
   let errorText = $state("");
   let mayHavePartiallyApplied = $state(false);
   let unavailableReason = $state<string | null>(null);
-  let compactPhase = $state<"idle" | "compacting" | "compacted" | "failed">("idle");
-  let compacted = $state<DbCompactResult | null>(null);
-  let compactError = $state("");
   const sort = new TableSort<NonNullable<DbStripImagesReport["projects"]>[number]>({
     project: row => row.project || m.shared_none(),
     sessions: { value: row => row.sessions, firstDirection: "desc" },
@@ -111,7 +108,7 @@
   }
 
   async function runPreview() {
-    if (previewBusy || compactPhase === "compacting") return;
+    if (previewBusy) return;
     phase = "previewing";
     unavailableReason = null;
     errorText = "";
@@ -165,7 +162,6 @@
     mayHavePartiallyApplied = false;
     // Moving or removing images changes the archive's contents, so an earlier
     // compact result or error no longer describes the current archive.
-    compactPhase = "idle";
     try {
       const report =
         applyMode === "move"
@@ -198,36 +194,12 @@
     }
   }
 
-  async function runCompact() {
-    if (compactPhase === "compacting" || previewBusy) return;
-    compactPhase = "compacting";
-    compactError = "";
-    try {
-      const response = await DataService.postApiV1DataCompact({});
-      const result: DbCompactResult = await response.json();
-      if (disposed) return;
-      compacted = result;
-      compactPhase = "compacted";
-    } catch (e) {
-      if (disposed || isAbortError(e)) return;
-      const denied = deniedReason(e);
-      if (denied !== null) compactError = denied;
-      else if (e instanceof ApiError && e.status === 409)
-        compactError = m.settings_image_cleanup_busy();
-      else
-        compactError =
-          e instanceof ApiError && e.message
-            ? e.message
-            : m.settings_image_cleanup_compact_failed();
-      compactPhase = "failed";
-    }
-  }
+
 
   const previewBusy = $derived(
     phase === "previewing" || phase === "applying" || phase === "confirming",
   );
   const canApply = $derived(phase === "previewed" && preview !== null && preview.payloads > 0);
-  const compactBusy = $derived(compactPhase === "compacting");
 </script>
 
 {#if !writable}
@@ -241,7 +213,7 @@
       options={MODE_OPTIONS}
       value={mode}
       ariaLabel={m.settings_image_cleanup_action_label()}
-      disabled={phase === "applying" || compactBusy}
+      disabled={phase === "applying"}
       onchange={onModeChange}
     />
   </div>
@@ -274,7 +246,7 @@
   </div>
 
   <div class="action-row control-offset">
-    <Button onclick={runPreview} disabled={previewBusy || compactBusy}>
+    <Button onclick={runPreview} disabled={previewBusy}>
       {phase === "previewing"
         ? m.settings_image_cleanup_previewing()
         : m.settings_image_cleanup_preview()}
@@ -363,7 +335,7 @@
         <Button
           tone={mode === "move" ? "neutral" : "danger"}
           surface="solid"
-          disabled={!canApply || compactBusy}
+          disabled={!canApply}
           onclick={requestApply}
         >
           {#if mode === "move"}
@@ -402,27 +374,7 @@
     </div>
   {/if}
 
-  <div class="setting-row compact-row">
-    <span class="setting-label">{m.settings_image_cleanup_compact_label()}</span>
-    <div class="compact-stack">
-      <Button onclick={runCompact} disabled={compactBusy || previewBusy}>
-        {compactBusy
-          ? m.settings_image_cleanup_compacting()
-          : m.settings_image_cleanup_compact()}
-      </Button>
-      {#if compactPhase === "compacted" && compacted !== null}
-        <p class="msg" role="status">
-          {compacted.reclaimed_bytes > 0
-            ? m.settings_image_cleanup_compacted({
-                size: formatBytes(Number(compacted.reclaimed_bytes)),
-              })
-            : m.settings_image_cleanup_compacted_none()}
-        </p>
-      {:else if compactPhase === "failed" && compactError}
-        <p class="msg error" role="alert">{compactError}</p>
-      {/if}
-    </div>
-  </div>
+
 </div>
 {/if}
 
@@ -613,18 +565,7 @@
 
   /* The label sits level with the button, not centred on the result line
      below it. */
-  .compact-row > .setting-label,
-  .compact-stack {
-    align-self: baseline;
-  }
 
-  .compact-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    min-width: 0;
-  }
 
   .apply-row {
     display: flex;

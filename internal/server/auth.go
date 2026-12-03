@@ -22,6 +22,7 @@ const (
 	// When set to true, host-check and CORS middleware skip
 	// their restrictions.
 	ctxKeyRemoteAuth contextKey = iota
+	ctxKeyHubBearer
 	ctxKeyRawSyncIdentity
 	ctxKeyRestrictedIngress
 	ctxKeyRestrictedIngressPrefix
@@ -232,6 +233,9 @@ func (s *Server) authMiddlewareRequired(next http.Handler, force bool) http.Hand
 		// Mark this request as authenticated remote so downstream
 		// middleware (host-check, CORS) can relax restrictions.
 		ctx := context.WithValue(r.Context(), ctxKeyRemoteAuth, true)
+		if strings.HasPrefix(auth, "Bearer ") {
+			ctx = context.WithValue(ctx, ctxKeyHubBearer, true)
+		}
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

@@ -2,6 +2,7 @@ import type { Component } from "svelte";
 import { m } from "../../i18n/index.js";
 import {
   CalendarRangeIcon,
+  DatabaseIcon,
   GlobeIcon,
   ImageIcon,
   LanguagesIcon,
@@ -22,6 +23,7 @@ export type SettingsPanelId =
   | "terminal"
   | "agent-directories"
   | "tool-result-images"
+  | "archive-maintenance"
   | "embeddings"
   | "github"
   | "remote-access";
@@ -103,6 +105,15 @@ export function settingsPanels(): SettingsPanelMeta[] {
       description: m.settings_session_providers_description(),
       group: data,
       keywords: m.settings_search_keywords_agent_directories(),
+    },
+    {
+      id: "archive-maintenance",
+      icon: DatabaseIcon,
+      label: m.maintenance_title(),
+      title: m.maintenance_title(),
+      description: m.maintenance_description(),
+      group: data,
+      keywords: m.maintenance_compact(),
     },
     {
       id: "tool-result-images",

@@ -279,7 +279,7 @@ describe("SettingsPage", () => {
 
     // Every destination carries an icon so the list scans by shape.
     const navItems = Array.from(nav!.querySelectorAll<HTMLElement>(".kit-settings__nav-item"));
-    expect(navItems).toHaveLength(11);
+    expect(navItems).toHaveLength(12);
     for (const item of navItems) {
       expect(
         item.querySelector(".kit-settings__nav-icon svg"),
@@ -410,7 +410,7 @@ describe("SettingsPage", () => {
     restoredSearch.dispatchEvent(new Event("input", { bubbles: true }));
     await tick();
 
-    expect(restoredNav.querySelectorAll("button")).toHaveLength(11);
+    expect(restoredNav.querySelectorAll("button")).toHaveLength(12);
     expect(
       document.body.querySelector(".settings-page")?.classList.contains("settings-no-results"),
     ).toBe(false);

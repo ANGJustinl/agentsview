@@ -78,7 +78,7 @@ type VersionInfo struct {
 // Bump it when a client-visible contract cannot be decoded safely by an older
 // CLI or daemon.
 const (
-	APIVersion = 38
+	APIVersion = 43
 	// SyncPendingAPIVersion reports catch-up in sync status.
 	SyncPendingAPIVersion = 15
 	// UsageWaitAPIVersion supports bounded usage waits and safe refresh retries.
@@ -243,6 +243,7 @@ type Server struct {
 	// localCompactRunner, when set, backs archive compaction with the daemon's
 	// maintenance barrier instead of allowing a CLI to bypass the writer.
 	localCompactRunner LocalCompactRunner
+	maintenance        archiveMaintenance
 
 	// telemetryCapture receives UI telemetry events; nil leaves the route unregistered.
 	telemetryCapture http.Handler
@@ -1050,6 +1051,9 @@ func (s *Server) Handler() http.Handler {
 
 // Archive probes report readiness rather than archive results.
 func archiveFreshnessProbe(path string) bool {
+	if isMaintenancePath(path) {
+		return true
+	}
 	switch path {
 	case "/api/ping", "/api/v1/version", "/api/v1/sync/status", "/api/v1/personal/settings", "/api/v1/fleet/devices", "/api/v1/fleet/batches", "/api/v1/fleet/report-requests", fleetCheckin, fleet.CollectionPath, fleet.RepullStatusPath, fleetRepullArchivePath, fleetRepullPromotePath:
 		return true
@@ -1567,6 +1571,18 @@ func (s *Server) Serve(ln net.Listener) error {
 	s.mu.Lock()
 	s.httpSrv = srv
 	s.mu.Unlock()
+	if local, ok := s.db.(*db.DB); ok && !local.ReadOnly() && s.dataDir != "" {
+		base := s.baseCtx
+		if base == nil {
+			base = context.Background()
+		}
+		stop, err := s.maintenance.start(base, s.dataDir)
+		if err != nil {
+			log.Printf("archive maintenance unavailable: %v", err)
+		} else {
+			defer stop()
+		}
+	}
 	if local, ok := s.db.(*db.DB); ok && !local.ReadOnly() && s.fleetImportWake != nil {
 		base := s.baseCtx
 		if base == nil {

@@ -23,7 +23,6 @@ vi.mock("../../api/generated/index", async (importOriginal) => {
       postApiV1DataStripImages: vi.fn(),
       postApiV1DataMigrateImagesPreview: vi.fn(),
       postApiV1DataMigrateImages: vi.fn(),
-      postApiV1DataCompact: vi.fn(),
     },
   };
 });
@@ -38,7 +37,6 @@ const dataService = DataService as unknown as {
   postApiV1DataStripImages: ReturnType<typeof vi.fn>;
   postApiV1DataMigrateImagesPreview: ReturnType<typeof vi.fn>;
   postApiV1DataMigrateImages: ReturnType<typeof vi.fn>;
-  postApiV1DataCompact: ReturnType<typeof vi.fn>;
 };
 const remoteConnection = isRemoteConnection as unknown as ReturnType<typeof vi.fn>;
 
@@ -103,7 +101,6 @@ describe("ToolImageCleanup", () => {
     dataService.postApiV1DataStripImages.mockReset();
     dataService.postApiV1DataMigrateImagesPreview.mockReset();
     dataService.postApiV1DataMigrateImages.mockReset();
-    dataService.postApiV1DataCompact.mockReset();
     remoteConnection.mockReturnValue(false);
     mockSettings.readOnly = false;
   });
@@ -553,112 +550,6 @@ describe("ToolImageCleanup", () => {
     expect(document.body.querySelector(".applied-text")?.textContent?.trim()).toBe(
       "Moved 1 image payload in 1 session",
     );
-
-    unmount(component);
-    vi.useRealTimers();
-  });
-
-  it.each([
-    [3 * 1024 * 1024, "Reclaimed 3 MB of archive space."],
-    [2, "Reclaimed 2 bytes of archive space."],
-    [0, "No archive space to reclaim."],
-  ] as const)("Compact reports reclaimed bytes: %s", async (bytes, message) => {
-    vi.useFakeTimers();
-    let resolveCompact: ((value: unknown) => void) | undefined;
-    dataService.postApiV1DataCompact.mockReturnValue(
-      new Promise((resolve) => {
-        resolveCompact = resolve;
-      }),
-    );
-
-    const component = mount(ToolImageCleanup, { target: document.body });
-    await settle();
-    findButton("Compact archive")!.click();
-    await settle();
-
-    expect(dataService.postApiV1DataCompact).toHaveBeenCalledExactlyOnceWith({});
-    expect(findButton("Compacting…")?.disabled).toBe(true);
-    expect(findButton("Preview")?.disabled).toBe(true);
-
-    resolveCompact?.(Response.json({ reclaimed_bytes: bytes }));
-    await settle();
-
-    expect(document.body.querySelector("[role=status]")?.textContent?.trim()).toBe(message);
-    expect(findButton("Preview")?.disabled).toBe(false);
-
-    unmount(component);
-    vi.useRealTimers();
-  });
-
-  it("a busy or failed compact keeps the button for a retry and the image result", async () => {
-    vi.useFakeTimers();
-    dataService.postApiV1DataMigrateImagesPreview.mockResolvedValue(reportWithPayloads());
-    dataService.postApiV1DataMigrateImages.mockResolvedValue(reportWithPayloads());
-    dataService.postApiV1DataCompact
-      .mockRejectedValueOnce(new ApiError(409, "another archive maintenance operation"))
-      .mockRejectedValueOnce(new ApiError(500, "compact: no space left on device"))
-      .mockResolvedValueOnce(Response.json({ reclaimed_bytes: 2048 }));
-
-    const component = mount(ToolImageCleanup, { target: document.body });
-    await settle();
-    selectMode("Move to files");
-    await settle();
-    clickPreview();
-    await settle();
-    findButton("Move images")!.click();
-    await settle();
-
-    findButton("Compact archive")!.click();
-    await settle();
-    expect(document.body.querySelector("[role=alert]")?.textContent).toContain("already running");
-    expect(document.body.querySelector(".applied-text")?.textContent).toContain(
-      "Moved 3 image payloads in 2 sessions",
-    );
-
-    findButton("Compact archive")!.click();
-    await settle();
-    expect(document.body.querySelector("[role=alert]")?.textContent).toContain(
-      "no space left on device",
-    );
-    expect(document.body.querySelector(".applied-text")).not.toBeNull();
-
-    findButton("Compact archive")!.click();
-    await settle();
-    expect(document.body.querySelector("[role=alert]")).toBeNull();
-    expect(document.body.querySelector("[role=status]")?.textContent?.trim()).toBe(
-      "Reclaimed 2 kB of archive space.",
-    );
-    expect(dataService.postApiV1DataCompact).toHaveBeenCalledTimes(3);
-
-    unmount(component);
-    vi.useRealTimers();
-  });
-
-  it("removing after a compact clears the earlier compact result", async () => {
-    vi.useFakeTimers();
-    dataService.postApiV1DataStripImagesPreview.mockResolvedValue(reportWithPayloads());
-    dataService.postApiV1DataStripImages.mockResolvedValue(reportWithPayloads());
-    dataService.postApiV1DataCompact.mockResolvedValue(
-      Response.json({ reclaimed_bytes: 80 * 1024 * 1024 }),
-    );
-
-    const component = mount(ToolImageCleanup, { target: document.body });
-    await settle();
-    findButton("Compact archive")!.click();
-    await settle();
-    expect(document.body.querySelector("[role=status]")?.textContent?.trim()).toBe(
-      "Reclaimed 80 MB of archive space.",
-    );
-
-    // A new rewrite makes the old reclaimed size stale.
-    clickPreview();
-    await settle();
-    findButton("Remove image payloads")!.click();
-    await settle();
-    findButton("Remove", dialog())!.click();
-    await settle();
-    expect(document.body.querySelector(".applied-text")).not.toBeNull();
-    expect(document.body.textContent).not.toContain("Reclaimed");
 
     unmount(component);
     vi.useRealTimers();

@@ -10,11 +10,16 @@ import type {
   DbProjectInventory,
   DbSessionPage,
   DbStripImagesReport,
+  GetApiV1DataMaintenanceJobsByIdPathParameters,
+  GetApiV1DataMaintenanceParams,
   GetApiV1DataProjectReclassificationCandidatesParams,
   GetApiV1DataProjectRulesParams,
   GetApiV1DataProjectsByProjectKeySessionsParams,
   GetApiV1DataProjectsByProjectKeySessionsPathParameters,
   GetApiV1DataProjectsParams,
+  MaintenanceJob,
+  MaintenanceOverview,
+  MaintenanceStartInputBody,
 } from "../models";
 
 import { orvalRequest } from "../../runtime.ts";
@@ -55,6 +60,92 @@ export const postApiV1DataCompact = async (
     method: "POST",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
     body: JSON.stringify(dataCompactRequest),
+  });
+};
+
+export const getGetApiV1DataMaintenanceUrl = (params?: GetApiV1DataMaintenanceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/data/maintenance?${stringifiedParams}`
+    : `/api/v1/data/maintenance`;
+};
+
+/**
+ * @summary Inspect local archive maintenance
+ */
+export const getApiV1DataMaintenance = async (
+  params?: GetApiV1DataMaintenanceParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<MaintenanceOverview> => {
+  return orvalFetch<MaintenanceOverview>(getGetApiV1DataMaintenanceUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPostApiV1DataMaintenanceCompactUrl = () => {
+  return `/api/v1/data/maintenance/compact`;
+};
+
+/**
+ * @summary Start archive compaction
+ */
+export const postApiV1DataMaintenanceCompact = async (
+  maintenanceStartInputBody: MaintenanceStartInputBody,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<MaintenanceJob> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return orvalFetch<MaintenanceJob>(getPostApiV1DataMaintenanceCompactUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(maintenanceStartInputBody),
+  });
+};
+
+export const getGetApiV1DataMaintenanceJobsByIdUrl = ({
+  id,
+}: GetApiV1DataMaintenanceJobsByIdPathParameters) => {
+  return `/api/v1/data/maintenance/jobs/${encodeURIComponent(String(id))}`;
+};
+
+/**
+ * @summary Get archive compaction job
+ */
+export const getApiV1DataMaintenanceJobsById = async (
+  { id }: GetApiV1DataMaintenanceJobsByIdPathParameters,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<MaintenanceJob> => {
+  return orvalFetch<MaintenanceJob>(getGetApiV1DataMaintenanceJobsByIdUrl({ id }), {
+    ...options,
+    method: "GET",
   });
 };
 

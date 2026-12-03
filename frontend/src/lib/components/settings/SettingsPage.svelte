@@ -22,6 +22,7 @@
   import DateRangeSettings from "./DateRangeSettings.svelte";
   import TerminalSettings from "./TerminalSettings.svelte";
   import ArchiveContentSettings from "./ArchiveContentSettings.svelte";
+  import ArchiveMaintenance from "./ArchiveMaintenance.svelte";
   import EmbeddingsSettings from "./EmbeddingsSettings.svelte";
   import ToolImageCleanup from "./ToolImageCleanup.svelte";
   import GithubSettings from "./GithubSettings.svelte";
@@ -217,12 +218,17 @@
                 <TerminalSettings />
               {:else if meta.id === "agent-directories"}
                 <AgentDirSettings />
+              {:else if meta.id === "archive-maintenance"}
+                {#if meta.id === activeId}<ArchiveMaintenance />{/if}
               {:else if meta.id === "tool-result-images"}
                 <!-- What ingestion keeps from new tool results, then the
                      cleanup of images already stored. -->
                 <div class="tool-images-panel">
                   <ArchiveContentSettings />
                   <ToolImageCleanup />
+                  <Button onclick={() => router.replaceParams({ ...router.params, panel: "archive-maintenance" })}>
+                    {m.maintenance_title()}
+                  </Button>
                 </div>
               {:else if meta.id === "embeddings"}
                 <EmbeddingsSettings />

@@ -223,6 +223,16 @@ func (db *DB) EstimateCompact(ctx context.Context) (CompactEstimate, error) {
 	return estimate, nil
 }
 
+// CompactAvailableBytes reports space on the archive filesystem used by the
+// default compaction staging directory.
+func (db *DB) CompactAvailableBytes() (*uint64, error) {
+	bytes, known, err := filesystemFreeBytes(filepath.Dir(db.Path()))
+	if !known || err != nil {
+		return nil, err
+	}
+	return &bytes, nil
+}
+
 func compactByteSum(values ...int64) int64 {
 	var total int64
 	for _, value := range values {

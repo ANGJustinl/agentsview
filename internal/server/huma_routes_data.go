@@ -18,6 +18,7 @@ import (
 )
 
 func (s *Server) registerDataRoutes() {
+	s.registerMaintenanceRoutes()
 	group := huma.NewGroup(s.api, "/api/v1/data")
 	configureRouteGroup(group, "Data")
 	s.get(group, "/projects", "Get project inventory", s.humaDataProjects)
@@ -234,6 +235,14 @@ func (s *Server) humaDataCandidates(
 	}, nil
 }
 
+func (s *Server) runLocalArchiveCompact(ctx context.Context, local *db.DB, options db.CompactOptions) (db.CompactResult, error) {
+	if s.localCompactRunner != nil {
+		return s.localCompactRunner(ctx, options)
+	}
+	options.RunExclusive = func(work func() error) error { return s.tryArchiveWrite(ctx, work) }
+	return local.Compact(ctx, options)
+}
+
 func (s *Server) humaDataCompact(
 	ctx context.Context, in *dataCompactInput,
 ) (*huma.StreamResponse, error) {
@@ -252,14 +261,7 @@ func (s *Server) humaDataCompact(
 		options.KeepBackup = *in.Body.KeepBackup
 	}
 	run := func() (db.CompactResult, error) {
-		var result db.CompactResult
-		var err error
-		if s.localCompactRunner != nil {
-			result, err = s.localCompactRunner(ctx, options)
-		} else {
-			options.RunExclusive = func(work func() error) error { return s.tryArchiveWrite(ctx, work) }
-			result, err = local.Compact(ctx, options)
-		}
+		result, err := s.runLocalArchiveCompact(ctx, local, options)
 		if errors.Is(err, syncpkg.ErrSyncInProgress) || errors.Is(err, db.ErrCompactInProgress) {
 			return result, apiError(http.StatusConflict, "another archive maintenance operation is already running")
 		}

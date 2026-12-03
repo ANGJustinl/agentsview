@@ -54,6 +54,25 @@ are distinct. The source status reports the current heads in PostgreSQL.
 Worker log counters for uploaded object bytes count acknowledged objects,
 excluding request headers and bytes from interrupted transfers.
 
+## Maintain the Hub archive from Settings
+
+Open **Settings → Data → Database maintenance** on the Hub to inspect
+SQLite space, queued imports, and archive upgrades. **Refresh storage and
+tasks** measures source mirrors and backups on demand. Deployments that keep
+backup files outside the Hub data directory can set
+`AGENTSVIEW_MAINTENANCE_BACKUP_DIR` to their operator-managed backup directory.
+
+On a writable SQLite Hub with authentication enabled, the Hub bearer token
+also grants permission to start compaction remotely. Preview the space
+estimate and confirm the target and backup choice. Archive writes pause while
+the Hub compacts the archive. Accepted Fleet batches wait for writes to
+resume.
+
+The Hub keeps running the job after the browser closes. Reopen the panel
+to see the phase, write availability, and the measured space reclaimed.
+If the Hub stops during compaction, its existing SQLite recovery runs at
+startup and the unfinished job is marked interrupted.
+
 ## Device enrollment for the local archive
 
 1. On the host, provision a unique high-entropy bearer token per device. Put

@@ -38,6 +38,7 @@ type activeFleetImport struct {
 }
 
 var errFleetImportPolicyChanging = errors.New("Fleet import policy is changing")
+var errFleetImportMaintenance = errors.New("archive compaction paused Fleet imports")
 
 // Called with settingsApplyMu held, before publishing a changed policy.
 func (s *Server) stopFleetImport(device string, changed func(string) bool) {
@@ -192,6 +193,9 @@ func (s *Server) drainFleetImports(ctx context.Context, database *db.DB) bool {
 			blocked[key], retry = true, true
 			continue
 		}
+		if errors.Is(err, errFleetImportMaintenance) {
+			return true
+		}
 		if err != nil {
 			job.Attempts++
 			status = "retrying"
@@ -232,6 +236,10 @@ func (s *Server) drainFleetImports(ctx context.Context, database *db.DB) bool {
 
 func (s *Server) applyFleetImport(ctx context.Context, database *db.DB, store fleet.Store, dir string, job fleetImportJob) (string, error) {
 	s.settingsApplyMu.Lock()
+	if s.maintenance.running() || database.WriterClosed() {
+		s.settingsApplyMu.Unlock()
+		return "", errFleetImportMaintenance
+	}
 	state, err := store.Snapshot()
 	if err != nil {
 		s.settingsApplyMu.Unlock()

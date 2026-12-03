@@ -6135,6 +6135,112 @@ components:
         - machine_labels
         - machine_aliases
       type: object
+    MaintenanceDirectories:
+      additionalProperties: false
+      properties:
+        backup_bytes:
+          format: int64
+          type: integer
+        measured_at:
+          format: date-time
+          type: string
+        mirror_bytes:
+          format: int64
+          type: integer
+      required:
+        - mirror_bytes
+        - backup_bytes
+        - measured_at
+      type: object
+    MaintenanceJob:
+      additionalProperties: false
+      properties:
+        bytes:
+          format: int64
+          type: integer
+        error_code:
+          type: string
+        finished_at:
+          format: date-time
+          type: string
+        id:
+          type: string
+        paused_millis:
+          format: int64
+          type: integer
+        phase:
+          type: string
+        reclaimed_bytes:
+          format: int64
+          type: integer
+        recovery_required:
+          type: boolean
+        started_at:
+          format: date-time
+          type: string
+        status:
+          enum:
+            - running
+            - succeeded
+            - failed
+            - interrupted
+          type: string
+        total_bytes:
+          format: int64
+          type: integer
+        writes_paused:
+          type: boolean
+      required:
+        - id
+        - status
+        - started_at
+        - bytes
+        - total_bytes
+        - reclaimed_bytes
+        - paused_millis
+        - writes_paused
+        - recovery_required
+      type: object
+    MaintenanceOverview:
+      additionalProperties: false
+      properties:
+        archive:
+          $ref: "#/components/schemas/DbCompactEstimate"
+        available_bytes:
+          format: int64
+          minimum: 0
+          type: integer
+        can_start:
+          type: boolean
+        directories:
+          $ref: "#/components/schemas/MaintenanceDirectories"
+        job:
+          $ref: "#/components/schemas/MaintenanceJob"
+        queue_count:
+          format: int64
+          type: integer
+        upgrade_pending:
+          type: boolean
+        writes_paused:
+          type: boolean
+      required:
+        - archive
+        - queue_count
+        - upgrade_pending
+        - writes_paused
+        - can_start
+      type: object
+    MaintenanceStartInputBody:
+      additionalProperties: false
+      properties:
+        keep_backup:
+          type: boolean
+        request_id:
+          format: uuid
+          type: string
+      required:
+        - request_id
+      type: object
     ModelTotal:
       additionalProperties: false
       properties:
@@ -13722,6 +13828,278 @@ paths:
                 $ref: "#/components/schemas/ApiErrorResponse"
           description: Gateway Timeout
       summary: Compact local archive
+      tags:
+        - Data
+  /api/v1/data/maintenance:
+    get:
+      operationId: get-api-v1-data-maintenance
+      parameters:
+        - description: Measure source mirrors and archive backups
+          explode: false
+          in: query
+          name: scan
+          schema:
+            description: Measure source mirrors and archive backups
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceOverview"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Inspect local archive maintenance
+      tags:
+        - Data
+  /api/v1/data/maintenance/compact:
+    post:
+      operationId: post-api-v1-data-maintenance-compact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceStartInputBody"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceJob"
+          description: Accepted
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+        "507":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Insufficient Storage
+      summary: Start archive compaction
+      tags:
+        - Data
+  /api/v1/data/maintenance/jobs/{id}:
+    get:
+      operationId: get-api-v1-data-maintenance-jobs-id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceJob"
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Not Implemented
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Service Unavailable
+        "504":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+          description: Gateway Timeout
+      summary: Get archive compaction job
       tags:
         - Data
   /api/v1/data/migrate-images:

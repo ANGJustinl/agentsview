@@ -176,6 +176,10 @@ func (s *Server) putPersonal(ctx context.Context, in *struct{ Body personalSetti
 }
 
 func requiredPersonalPage(path string) string {
+	// Settings stays accessible even when the separate Data page is disabled.
+	if isMaintenancePath(path) || path == "/api/v1/data/compact" {
+		return ""
+	}
 	head, _, _ := strings.Cut(strings.Trim(path, "/"), "/")
 	if head == "token-usage" {
 		return "usage"
