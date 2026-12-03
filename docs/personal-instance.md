@@ -61,6 +61,10 @@ SQLite space, queued imports, and archive upgrades. **Refresh storage and
 tasks** measures source mirrors and backups on demand. Deployments that keep
 backup files outside the Hub data directory can set
 `AGENTSVIEW_MAINTENANCE_BACKUP_DIR` to their operator-managed backup directory.
+For directories readable only by the operator, set
+`AGENTSVIEW_MAINTENANCE_BACKUP_STATS` to a readable JSON file containing
+`bytes` and an RFC 3339 `measured_at` timestamp. The Hub displays both values
+without accessing the backup directory.
 
 On a writable SQLite Hub with authentication enabled, the Hub bearer token
 also grants permission to start compaction remotely. Preview the space

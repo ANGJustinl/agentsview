@@ -6141,6 +6141,9 @@ components:
         backup_bytes:
           format: int64
           type: integer
+        backup_measured_at:
+          format: date-time
+          type: string
         measured_at:
           format: date-time
           type: string
@@ -6149,7 +6152,6 @@ components:
           type: integer
       required:
         - mirror_bytes
-        - backup_bytes
         - measured_at
       type: object
     MaintenanceJob:

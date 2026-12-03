@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -20,6 +22,9 @@ import (
 func TestRemoteArchiveMaintenanceSurvivesRequestAndDeduplicates(t *testing.T) {
 	const token = "test-hub-administrator"
 	const id = "eae6da25-fbfd-47b8-8f89-5d9d17ec38c4"
+	backupStats := filepath.Join(t.TempDir(), "backup-stats.json")
+	require.NoError(t, os.WriteFile(backupStats, []byte(`{"bytes":4242,"measured_at":"2026-12-03T01:02:03Z"}`), 0o600))
+	t.Setenv("AGENTSVIEW_MAINTENANCE_BACKUP_STATS", backupStats)
 	running, release := make(chan struct{}), make(chan struct{})
 	var calls atomic.Int32
 	te := setupWithServerOpts(t, []server.Option{
@@ -78,6 +83,13 @@ func TestRemoteArchiveMaintenanceSurvivesRequestAndDeduplicates(t *testing.T) {
 	status, overview := request(http.MethodGet, "", token, "")
 	require.Equal(t, http.StatusOK, status)
 	require.Equal(t, true, overview["can_start"])
+	status, overview = request(http.MethodGet, "?scan=true", token, "")
+	require.Equal(t, http.StatusOK, status)
+	assert.Equal(t, map[string]any{"backup_bytes": float64(4242), "backup_measured_at": "2026-12-03T01:02:03Z"},
+		map[string]any{
+			"backup_bytes":       overview["directories"].(map[string]any)["backup_bytes"],
+			"backup_measured_at": overview["directories"].(map[string]any)["backup_measured_at"],
+		})
 	status, _ = request(http.MethodPost, "/compact", token, body)
 	require.Equal(t, http.StatusAccepted, status)
 	<-running

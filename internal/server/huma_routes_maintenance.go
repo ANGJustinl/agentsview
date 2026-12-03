@@ -42,9 +42,15 @@ type maintenanceJob struct {
 }
 
 type maintenanceDirectories struct {
-	MirrorBytes int64     `json:"mirror_bytes"`
-	BackupBytes int64     `json:"backup_bytes"`
-	MeasuredAt  time.Time `json:"measured_at"`
+	MirrorBytes      int64      `json:"mirror_bytes"`
+	BackupBytes      *int64     `json:"backup_bytes,omitempty"`
+	MeasuredAt       time.Time  `json:"measured_at"`
+	BackupMeasuredAt *time.Time `json:"backup_measured_at,omitempty"`
+}
+
+type maintenanceBackupMeasurement struct {
+	Bytes      int64     `json:"bytes"`
+	MeasuredAt time.Time `json:"measured_at"`
 }
 
 type maintenanceLedger struct {
@@ -210,12 +216,13 @@ func (s *Server) getMaintenanceOverview(ctx context.Context, in *maintenanceOver
 			if err != nil {
 				return nil, internalError("cannot measure source mirrors", err)
 			}
-			backupBytes, err := maintenanceDirectorySize(ctx, backup)
-			if err != nil {
-				return nil, internalError("cannot measure backups", err)
+			directories := &maintenanceDirectories{MirrorBytes: mirrorBytes, MeasuredAt: time.Now().UTC()}
+			if result, ok := measureMaintenanceBackups(ctx, backup); ok {
+				directories.BackupBytes = &result.Bytes
+				directories.BackupMeasuredAt = &result.MeasuredAt
 			}
 			a.mu.Lock()
-			a.directories = &maintenanceDirectories{mirrorBytes, backupBytes, time.Now().UTC()}
+			a.directories = directories
 			a.mu.Unlock()
 		}
 	}
@@ -268,6 +275,19 @@ func maintenanceDirectorySize(ctx context.Context, root string) (int64, error) {
 		return nil
 	})
 	return bytes, err
+}
+
+func measureMaintenanceBackups(ctx context.Context, path string) (maintenanceBackupMeasurement, bool) {
+	if snapshot := os.Getenv("AGENTSVIEW_MAINTENANCE_BACKUP_STATS"); snapshot != "" {
+		var measurement maintenanceBackupMeasurement
+		content, err := os.ReadFile(snapshot)
+		if err != nil || json.Unmarshal(content, &measurement) != nil {
+			return maintenanceBackupMeasurement{}, false
+		}
+		return measurement, measurement.Bytes >= 0 && !measurement.MeasuredAt.IsZero()
+	}
+	bytes, err := maintenanceDirectorySize(ctx, path)
+	return maintenanceBackupMeasurement{Bytes: bytes, MeasuredAt: time.Now().UTC()}, err == nil
 }
 
 func (s *Server) getMaintenanceJob(ctx context.Context, in *maintenanceJobInput) (*maintenanceJobOutput, error) {

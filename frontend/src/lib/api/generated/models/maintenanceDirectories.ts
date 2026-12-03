@@ -3,7 +3,8 @@
  */
 
 export interface MaintenanceDirectories {
-  backup_bytes: number;
+  backup_bytes?: number;
+  backup_measured_at?: string;
   measured_at: string;
   mirror_bytes: number;
 }

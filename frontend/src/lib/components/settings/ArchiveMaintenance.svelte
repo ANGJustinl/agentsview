@@ -182,7 +182,12 @@
         <dt>WAL</dt><dd>{size(wal)}</dd>
         <dt>{m.maintenance_available()}</dt><dd>{overview.available_bytes === undefined ? "—" : size(Number(overview.available_bytes))}</dd>
         <dt>{m.maintenance_mirrors()}</dt><dd>{overview.directories ? size(Number(overview.directories.mirror_bytes)) : "—"}</dd>
-        <dt>{m.maintenance_backups()}</dt><dd>{overview.directories ? size(Number(overview.directories.backup_bytes)) : "—"}</dd>
+        <dt>{m.maintenance_backups()}</dt><dd>
+          {overview.directories?.backup_bytes === undefined ? "—" : size(Number(overview.directories.backup_bytes))}
+          {#if overview.directories?.backup_measured_at}
+            <small class="muted">{m.maintenance_measured({ time: formatDateTime(overview.directories.backup_measured_at) })}</small>
+          {/if}
+        </dd>
         <dt>{m.maintenance_reclaim()}</dt><dd>{size(Number(overview.archive.estimated_reclaim_bytes))}</dd>
         <dt>{m.maintenance_staging_space()}</dt><dd>{size(Number(overview.archive.staging_required_bytes))}</dd>
       </dl>
@@ -261,6 +266,7 @@
   .maintenance-panel { display: grid; gap: 1.5rem; max-width: 52rem; }
   .stats { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; }
   dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+  dd small { display: block; }
   .space-bar { display: flex; height: 0.75rem; overflow: hidden; border-radius: 0.375rem; }
   .used { background: var(--accent, #4084a4); }
   .free { background: var(--border, #9aaabd); }
