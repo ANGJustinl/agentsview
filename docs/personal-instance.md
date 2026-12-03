@@ -308,8 +308,10 @@ session's provider to stop serving its images.
 1. Add `ImageRoots` to the device's private enrollment JSON. Give absolute
    paths to the directories you want to share, such as
    `{"ImageRoots":["C:\\work\\screenshots"]}` on Windows or
-   `{"ImageRoots":["/work/screenshots"]}` on Linux. For pasted images,
-   include the directory used by the app for the original clipboard files.
+   `{"ImageRoots":["/work/screenshots"]}` on Linux. To share pasted
+   Codex images named `codex-clipboard-<UUID>` in the user's temporary
+   directory, set `"ShareCodexClipboard": true`. This option can be used
+   on its own and grants access only to matching image files.
 2. For a filesystem inbox, set its `session_sources.machine` on the hub to
    the enrolled machine key or a known archive alias.
 3. Run `agentsview-device -image-relay -config <device-config.json>` as a

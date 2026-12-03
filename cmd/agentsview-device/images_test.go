@@ -17,6 +17,30 @@ import (
 	"go.kenn.io/agentsview/internal/fleet"
 )
 
+func TestCodexClipboardSharing(t *testing.T) {
+	temp := t.TempDir()
+	for _, key := range []string{"TMPDIR", "TEMP", "TMP"} {
+		t.Setenv(key, temp)
+	}
+	const base = "codex-clipboard-11111111-1111-4111-8111-111111111111.png"
+	path := filepath.Join(temp, base)
+	data := append([]byte("\x89PNG\r\n\x1a\n"), bytes.Repeat([]byte{3}, 512)...)
+	require.NoError(t, os.WriteFile(path, data, 0600))
+	_, err := openSharedImage(t.Context(), config{}, path)
+	require.ErrorIs(t, err, fleet.ErrImageDenied)
+	enabled := config{ShareCodexClipboard: true}
+	img, err := openSharedImage(t.Context(), enabled, path)
+	require.NoError(t, err)
+	got, err := io.ReadAll(img.Body)
+	require.NoError(t, err)
+	require.NoError(t, img.Body.Close())
+	assert.Equal(t, data, got)
+	for _, denied := range []string{filepath.Join(temp, "private.png"), filepath.Join(temp, "sub", base), filepath.Join(filepath.Dir(temp), base)} {
+		_, err := openSharedImage(t.Context(), enabled, denied)
+		require.ErrorIs(t, err, fleet.ErrImageDenied)
+	}
+}
+
 func TestImageWorkerReturnsOnlyOriginalInsideSharedDirectory(t *testing.T) {
 	dir := t.TempDir()
 	outside := filepath.Join(t.TempDir(), "outside.png")

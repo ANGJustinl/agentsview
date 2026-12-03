@@ -6,6 +6,13 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 function gitCommit(): string {
+  const releaseCommit = process.env.AGENTSVIEW_BUILD_COMMIT;
+  if (releaseCommit !== undefined) {
+    if (!/^[a-f0-9]{40}$/i.test(releaseCommit)) {
+      throw new Error("AGENTSVIEW_BUILD_COMMIT requires the full release commit SHA");
+    }
+    return releaseCommit.toLowerCase();
+  }
   try {
     return execSync("git rev-parse --short HEAD", {
       encoding: "utf-8",

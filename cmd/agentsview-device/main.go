@@ -36,6 +36,7 @@ type config struct {
 	RawCredential                    string
 	SyncArgs                         []string
 	ImageRoots                       []string
+	ShareCodexClipboard              bool
 }
 type assignment struct {
 	Job    *fleet.Job    `json:"job"`

@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -34,8 +36,8 @@ func runImageRelay(ctx context.Context, configPath string) error {
 	if err != nil || host.Scheme != "https" || host.Hostname() == "" || host.User != nil || host.RawQuery != "" || host.Fragment != "" || host.ForceQuery {
 		return errors.New("image worker requires an HTTPS hub")
 	}
-	if c.Device == "" || len(c.Token) < 32 || len(c.ImageRoots) == 0 {
-		return errors.New("set Device, Token and ImageRoots in the image worker configuration")
+	if c.Device == "" || len(c.Token) < 32 || (len(c.ImageRoots) == 0 && !c.ShareCodexClipboard) {
+		return errors.New("configure device credentials and an image sharing policy")
 	}
 	for _, root := range c.ImageRoots {
 		if _, err := fleet.OriginalPath(root, ""); err != nil {
@@ -125,13 +127,26 @@ func listenForImages(ctx context.Context, client *http.Client, c config) error {
 	return lines.Err()
 }
 
+var codexClipboardName = regexp.MustCompile(`(?i)^codex-clipboard-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpe?g|gif|webp)$`)
+
+func openSharedImage(ctx context.Context, c config, name string) (*fleet.OriginalImage, error) {
+	if c.ShareCodexClipboard {
+		temp := os.TempDir()
+		rel, err := filepath.Rel(temp, name)
+		if err == nil && rel == filepath.Base(rel) && codexClipboardName.MatchString(rel) {
+			return fleet.OpenOriginalImage(ctx, name, []string{temp})
+		}
+	}
+	return fleet.OpenOriginalImage(ctx, name, c.ImageRoots)
+}
+
 func sendOriginalImage(ctx context.Context, client *http.Client, c config, job fleet.ImageRequest) error {
 	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 	name, err := fleet.OriginalPath(job.Path, job.Cwd)
 	var img *fleet.OriginalImage
 	if err == nil {
-		img, err = fleet.OpenOriginalImage(ctx, name, c.ImageRoots)
+		img, err = openSharedImage(ctx, c, name)
 	}
 	status := "unavailable"
 	var body io.Reader
