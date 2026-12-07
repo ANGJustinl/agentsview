@@ -136,6 +136,9 @@ type Server struct {
 	imageRelay            fleetImageRelay
 	fleetImportWake       chan struct{}
 	hostedFleet           func(context.Context) fleet.Store
+	hostedControl         *fleet.ControlStore
+	controlRuntime        controlRuntime
+	wristPublisher        *wristPublisher
 	fleetImportActive     *activeFleetImport // guarded by settingsApplyMu
 	activityReportFlights *kept.Flights[activity.CandidateArtifacts]
 	engine                *sync.Engine
@@ -1571,6 +1574,14 @@ func (s *Server) Serve(ln net.Listener) error {
 	s.mu.Lock()
 	s.httpSrv = srv
 	s.mu.Unlock()
+	controlCtx := s.baseCtx
+	if controlCtx == nil {
+		controlCtx = context.Background()
+	}
+	stopControlNotifications := s.startControlNotifications(controlCtx)
+	defer stopControlNotifications()
+	stopWrist := s.startWrist(controlCtx)
+	defer stopWrist()
 	if local, ok := s.db.(*db.DB); ok && !local.ReadOnly() && s.dataDir != "" {
 		base := s.baseCtx
 		if base == nil {

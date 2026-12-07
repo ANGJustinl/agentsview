@@ -27,6 +27,7 @@ type personalSettingsOutput struct {
 func (s *Server) registerPersonalRoutes() {
 	s.registerFleet()
 	s.registerFleetDevicesRoute()
+	s.registerSessionControl()
 	// Always registered: personalGate maps desk/facets to the "desk" page,
 	// so the counts follow the same per-request rule as /desk itself.
 	s.registerDeskFacetsRoute()

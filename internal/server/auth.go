@@ -96,6 +96,9 @@ func (s *Server) authMiddlewareRequired(next http.Handler, force bool) http.Hand
 			return
 		}
 
+		if !force && s.authenticateControl(w, r, next) {
+			return
+		}
 		if !force && (r.Method == http.MethodPost && (r.URL.Path == fleetCheckin || r.URL.Path == fleet.CollectionPath) || isFleetImageRequest(r)) {
 			id := r.Header.Get("X-Device-ID")
 			token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")

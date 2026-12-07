@@ -32,6 +32,12 @@ var version = "v0.0.0"
 var releaseKey string
 
 type config struct {
+	ControlClaudePath                string
+	ControlClaudeSettings            string
+	ControlRoots                     []string
+	ControlAllWorkspaces             bool
+	ControlCodexPath                 string
+	ControlCodexProxy                bool
 	Host, Device, Token, SyncProgram string
 	RawCredential                    string
 	SyncArgs                         []string
@@ -290,6 +296,9 @@ func main() {
 	show := flag.Bool("version", false, "print worker version")
 	launcher := flag.Bool("launch", false, "run scheduled worker with single-instance lock")
 	images := flag.Bool("image-relay", false, "serve clicked original images over an outbound hub connection")
+	claudeHook := flag.Bool("claude-permission-hook", false, "forward a native Claude Code PermissionRequest")
+	codexHook := flag.Bool("codex-control-hook", false, "observe a native Codex hook without answering it")
+	control := flag.Bool("session-control", false, "receive opt-in native session control tasks from the Hub")
 	cfg := flag.String("config", "", "device configuration")
 	flag.Parse()
 	if *show {
@@ -302,6 +311,35 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *codexHook {
+		if *control || *launcher || *images || *claudeHook {
+			os.Exit(2)
+		}
+		if err := runCodexControlHook(ctx, *cfg, os.Stdin); err != nil {
+			fmt.Fprintln(os.Stderr, "AgentsView could not report the Codex event")
+		}
+		return
+	}
+	if *claudeHook {
+		if *control || *launcher || *images {
+			os.Exit(2)
+		}
+		if err := runClaudePermissionHook(ctx, *cfg, os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "AgentsView permission hook unavailable")
+		}
+		return
+	}
+	if *control {
+		if *launcher || *images {
+			fmt.Fprintln(os.Stderr, "choose one worker mode")
+			os.Exit(2)
+		}
+		if err := runControlWorker(ctx, *cfg); err != nil && ctx.Err() == nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *images {
 		if *launcher {
 			fmt.Fprintln(os.Stderr, "choose either -image-relay or -launch")
