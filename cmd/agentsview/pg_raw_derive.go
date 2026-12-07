@@ -259,7 +259,7 @@ func prepareHostedPGServe(ctx context.Context, app config.Config, pg config.PGCo
 		if _, err := fleetStore(ctx).Snapshot(); err != nil {
 			return fail(fmt.Errorf("open hosted Fleet control store: %w", err))
 		}
-		opts = append(opts, server.WithHostedFleet(fleetStore))
+		opts = append(opts, server.WithHostedFleet(fleetStore), server.WithHostedControl(postgres.PersonalControl(fleetControl, pg.RawTenant)))
 	}
 	if basePath != "" {
 		opts = append(opts, server.WithBasePath(basePath))
