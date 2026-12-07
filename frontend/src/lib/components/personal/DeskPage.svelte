@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SessionControlPanel from "./SessionControlPanel.svelte";
+  import DeskApprovals from "./DeskApprovals.svelte";
   import { setContext, tick, untrack } from "svelte";
   import { orvalFetch, ApiError } from "../../api/runtime.js";
   import { router } from "../../stores/router.svelte.js";
@@ -43,6 +45,9 @@
   type ProjectRows = { sessions: DbSession[]; cursor?: string; loading: boolean; failed: boolean };
   const PAGE = 20;
   let selected = $derived(router.params.session ?? "");
+  let attention = $derived(router.params.attention ?? "");
+  let linkedRun = $state({ event: "", run: "" });
+  let readOnlySession = $state("");
   let anchor = $derived(router.params.msg ?? "");
   // Only the session and device live in the URL; what is expanded follows from the session.
   let machineFilter = $derived(router.params.machine ?? "");
@@ -77,7 +82,7 @@
     return () => { live = false; };
   });
   function machineLabel(machine: string): string {
-    return machineLabels[machine] ?? machine;
+    return machineLabels[machine] ?? devices.find((device) => device.id === machine)?.name ?? machine;
   }
   // Codex app-only markers (question replies, file citations) become plain Markdown.
   function readable(message: DbMessage): DbMessage {
@@ -261,6 +266,15 @@
   function select(session: string, msg?: number) {
     router.navigate("desk", msg === undefined ? { ...filterParams(), session } : { ...filterParams(), session, msg: String(msg) });
   }
+  function openAttention(id: string, session: string, ordinal?: number) {
+    const params: Record<string, string> = { ...filterParams(), attention: id };
+    if (session) params.session = session;
+    if (ordinal !== undefined) params.msg = String(ordinal);
+    router.navigate("desk", params);
+  }
+  $effect(() => {
+    if (attention && !anchor && pane) pane.scrollTop = 0;
+  });
 
   // ---- Search: the header icon swaps the title for a full-text search over every session.
   let searching = $state(false);
@@ -346,7 +360,8 @@
       if (showInfo) void inspect();
       await tick();
       if (seq !== generation || !pane) return;
-      if (entry.scroll !== null) pane.scrollTop = entry.scroll;
+      if (attention && !anchored) pane.scrollTop = 0;
+      else if (entry.scroll !== null) pane.scrollTop = entry.scroll;
       else if (anchored) pane.querySelector(`[data-ordinal="${ordinal}"]`)?.scrollIntoView?.({ block: "center" });
       else pane.scrollTop = pane.scrollHeight;
       fill();
@@ -622,6 +637,7 @@
       {#if machineFilter}
         <button class="chip" title={m.personal_desk_clear_device()} onclick={()=>filterMachine("")}><span class="name">{machineLabel(machineFilter)}</span><XIcon size="12" strokeWidth="2" aria-hidden="true" /></button>
       {/if}
+      <DeskApprovals {machineLabel} openEvent={openAttention} />
       {#if facetsFailed}<button class="plain" onclick={()=>facetsRetry++}>{m.shared_retry()}</button>{/if}
       {#if searchActive}
         <div class="hits" aria-busy={searchState==="loading"}>
@@ -670,10 +686,10 @@
   {/snippet}
   {#snippet content()}
     <section class="pane" bind:this={pane} onscroll={onScroll} aria-busy={loading} aria-label={m.nav_sessions()}>
-      {#if !selected}
+      {#if !selected && !attention}
         <!-- Nothing open: the same analytics overview the upstream session page shows. -->
         <AnalyticsPage />
-      {:else if loading && !current}
+      {:else if loading && !current && !attention}
         <div class="pane-state"><LoadingState align="center" label={m.message_list_loading()} /></div>
       {/if}
       {#if own}
@@ -683,6 +699,11 @@
               <h2>{title(own)}</h2>
               <span class="conv-meta">{@render provider(own.agent)}<span class="name">{agentLabel(own.agent)} · {machineLabel(own.machine)} · {m.personal_desk_meta_messages({ count: own.message_count })}</span></span>
             </div>
+            {#key selected}
+              <SessionControlPanel session={selected} {machineLabel} linkedRunId={linkedRun.event === attention ? linkedRun.run : ""}
+                onAvailability={(id, available) => { readOnlySession = available ? "" : id; }}
+                openMessage={(ordinal) => select(selected, ordinal)} openEvent={openAttention} />
+            {/key}
             <Menu align="end">
               <MenuTrigger class="icon-trigger" ariaLabel={m.header_view_menu_label()} title={m.header_view_menu_label()}>
                 <LayoutListIcon size="16" strokeWidth="2" aria-hidden="true" />
@@ -730,6 +751,18 @@
           {/if}
         </header>
       {/if}
+      {#if attention}
+        {#key attention}
+          <div class="control-context">
+            <DeskApprovals {machineLabel} eventId={attention} session={selected} openEvent={openAttention}
+              onLinkedRun={(event, run) => { linkedRun = { event, run }; }} />
+          </div>
+        {/key}
+      {:else if own}
+        {#key selected}
+          <div class="control-context"><DeskApprovals {machineLabel} session={selected} openEvent={openAttention} /></div>
+        {/key}
+      {/if}
       {#if failed}<button class="plain status" onclick={()=>retry++}>{m.shared_retry()}</button>{/if}
       {#if current}
         <div class="feed">
@@ -766,7 +799,7 @@
           {/each}
           {#if pageFailed==="newer"}<button class="plain status" onclick={()=>{pageFailed=null;void page("newer")}}>{m.shared_retry()}</button>
           {:else if paging==="newer"}<p class="status" aria-busy="true">…</p>{/if}
-          {#if own && !current.newer}<p class="readonly">{m.personal_desk_readonly({ provider: agentLabel(own.agent) })}</p>{/if}
+          {#if own && !current.newer && readOnlySession === selected}<p class="readonly">{m.personal_desk_readonly({ provider: agentLabel(own.agent) })}</p>{/if}
         </div>
       {/if}
     </section>
@@ -808,11 +841,16 @@
   .stale {opacity:1;color:var(--accent-amber-ink)}
 
   /* Reading pane. It restores its own offset when older pages are prepended. */
-  .pane {flex:1;min-height:0;overflow:auto;overflow-anchor:none;background:var(--bg-surface)}
+  .pane {flex:1;min-height:0;min-width:0;overflow:auto;overflow-anchor:none;background:var(--bg-surface);container:reader / inline-size}
   /* Centre the empty and loading states in the pane, as the upstream message list does. */
   .pane-state {display:flex;align-items:center;justify-content:center;height:100%}
   .conv-head {position:sticky;top:0;z-index:2;background:var(--bg-surface);border-bottom:1px solid var(--border-muted)}
   .conv-bar {display:flex;align-items:center;gap:12px;padding:14px 28px 12px}
+  .control-context {margin-inline:28px}
+  @container reader (max-width:640px) {
+    .conv-bar {gap:4px;padding-inline:12px}
+    .control-context {margin-inline:12px}
+  }
   .conv-title {flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .conv-title h2 {margin:0;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .conv-meta {display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;color:var(--text-muted)}

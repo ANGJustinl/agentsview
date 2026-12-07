@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AgentTokensPanel from "./AgentTokensPanel.svelte";
   import { onMount } from "svelte";
   import { Button, Toggle, showFlash } from "@kenn-io/kit-ui";
   import { m } from "../i18n/index.js";
@@ -102,6 +103,7 @@
       <StateNotice role="note" description={m.personal_read_only()} />
     {/if}
 
+    <AgentTokensPanel />
     <section class="group" aria-labelledby="personal-pages-title">
       <h3 id="personal-pages-title" class="group-title">{m.personal_pages()}</h3>
       <div class="page-grid">

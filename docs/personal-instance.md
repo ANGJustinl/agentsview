@@ -329,3 +329,168 @@ The worker accepts PNG, JPEG, WebP and GIF files up to 16 MiB. The hub
 streams the response to the reader and stores no image. A disconnected
 worker has no pending images to upload when it reconnects. See the
 [desk reader contract](personal-desk-backend.md) for reader error codes.
+
+## Continue sessions from the Hub
+
+An enrolled device can opt in to receiving the next prompt of an archived
+Codex or Claude session. In Desk, open the session and choose its source
+device. The device must be running the control worker and the session must be
+idle. Close the original session before resuming it if it is open in a separate
+native process. Keep using the regular client for ongoing conversations.
+
+Add the control settings to the device's private worker configuration. Keep its
+existing enrollment and HTTPS Hub URL. Use absolute paths and approve only the
+workspace roots the worker may open.
+
+```json
+{
+  "ControlRoots": ["/home/developer/projects/example"],
+  "ControlCodexPath": "/home/developer/bin/codex",
+  "ControlClaudePath": "/home/developer/bin/claude",
+  "ControlClaudeSettings": "/home/developer/.config/agentsview/claude-hooks.json"
+}
+```
+
+Set only the provider you use. Run `agentsview-device -config <device-config>
+-session-control` as the same user who runs the native client. It runs separately
+from collection. The Hub offers work only for sources enabled on that device.
+The control worker takes two turns at a time across different sessions.
+To opt in to all native working directories, set `ControlAllWorkspaces` to
+`true`. The worker still checks the native session ID and canonical working
+directory. Close a session open in an independent Codex client before
+continuing it in Desk.
+
+On Linux, run control as a user service. On Windows, use a scheduled task in
+the native client's user session. Set `HTTP_PROXY`, `HTTPS_PROXY` and
+`NO_PROXY` in the service or launcher's environment when the device requires
+its existing proxy. Native clients inherit that environment. Keep the device
+enrollment file private.
+
+Codex uses its App Server. Set `ControlCodexProxy` only if the
+session belongs to a local App Server daemon that this user can reach with
+`codex app-server proxy`. The control worker uses read-only sandboxing and
+on-request approval for turns it starts. Approval requests owned by an
+independent Codex client remain in that client.
+
+For ordinary Codex launch paths, merge the following hooks into the user's
+Codex `hooks.json` and approve the commands in Codex. Use absolute paths and
+shell-appropriate quoting. The observer reports permission requests without
+returning a decision. `Stop` and `Interrupt` close observed approvals.
+A failed `PostModelRequest` schedules a check in the worker. The worker reports
+a failure only when App Server confirms the matching turn failed.
+
+```json
+{
+  "hooks": {
+    "PermissionRequest": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/path/to/agentsview-device -config /path/to/device.json -codex-control-hook",
+        "timeout": 5
+      }]
+    }],
+    "Stop": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/path/to/agentsview-device -config /path/to/device.json -codex-control-hook",
+        "timeout": 8
+      }]
+    }],
+    "PostModelRequest": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/path/to/agentsview-device -config /path/to/device.json -codex-control-hook",
+        "timeout": 5
+      }]
+    }],
+    "Interrupt": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/path/to/agentsview-device -config /path/to/device.json -codex-control-hook",
+        "timeout": 5
+      }]
+    }]
+  }
+}
+```
+
+Claude uses `--resume` in default permission mode. Put the official
+`PermissionRequest` hook in the settings file selected by
+`ControlClaudeSettings`. Adapt the paths and quoting for the device's shell.
+
+```json
+{
+  "hooks": {
+    "PermissionRequest": [{
+      "hooks": [{
+        "type": "command",
+        "command": "/path/to/agentsview-device -config /path/to/device.json -claude-permission-hook",
+        "timeout": 270
+      }]
+    }]
+  }
+}
+```
+
+To receive approvals from ordinary Claude sessions, use this same hook in the
+settings of the relevant project and approve the hook in Claude where required.
+The session must already be indexed and the workspace must match the device
+configuration. If the hook cannot deliver a decision, Claude can use its normal
+local permission flow. Desk labels the return of the hook separately from
+confirmation that the turn finished.
+
+The Desk approval list shows work across devices. Allow applies to one request.
+Check a run with an unknown outcome in the original client. The worker never
+automatically sends the same prompt again after an uncertain start.
+
+### Agent access
+
+Create a token in **Settings → Personal instance → Agent access tokens**.
+Choose a device and project to narrow access. The default scope is `read`.
+Grant `resume` for sending prompts and `approve` for decisions. Supply the
+token as `Authorization: Bearer <token>` to the HTTPS Hub. The MCP URL is
+`/api/v1/control/mcp` and uses Streamable HTTP.
+
+| Method and path | Inputs and result |
+| --- | --- |
+| `GET /api/v1/control/sessions` | Required `provider=codex` or `provider=claude`, optional `cursor`. Returns scoped session metadata and the next cursor. |
+| `GET /api/v1/sessions/{id}/control` | Returns eligible devices, recent runs, and approvals. `online` refers to the control worker. |
+| `GET /api/v1/control/history/{id}` | Optional `from` ordinal. Returns up to 40 archived messages. |
+| `POST /api/v1/sessions/{id}/turns` | JSON `prompt`, `idempotency_key`, and optional `device_id`. Returns HTTP 202 and the run. Reuse the same key, device, and prompt after a lost response. |
+| `GET /api/v1/runs/{id}` | Optional `after` event sequence. Returns state, newer events, and the message ordinal once the prompt has been matched in the archive. |
+| `GET /api/v1/approvals` | Returns live and awaiting-delivery requests, with `session_id`, `device_id`, and `can_decide`. |
+| `POST /api/v1/approvals/{id}/decision` | JSON `{"decision":"allow"}` or `{"decision":"deny"}`. Returns the stored decision. |
+| `GET /api/v1/control/attention` | By default returns pending events. Use `after` for revisions, `id` for one event, or `session` for that session's recent attention history. |
+| `POST /api/v1/control/attention/{id}/ack` | Marks a failed turn as seen. Scoped agent tokens need `approve` access. |
+
+### Guide a session from an Akari watch
+
+Set `AKARI_AGENT_URL` and `AKARI_AGENT_TOKEN` in the Hub's private service
+environment. Use the Akari origin and its device-bound **Agent** credential.
+Choose **Guide from watch** on an idle Codex session. The watch displays the
+source device, project and a unique card code. Choose a next step or dictate
+a message. The Hub matches the task, card and reply, checks the session is
+still eligible and queues one turn on the original device. Open the event in
+Desk to see the reply, progress and a link to the indexed turn.
+
+When a Desk-managed Codex turn issues a native question, Akari shows that
+question and its choices. Longer choices keep their full text in the card
+body. The chosen label returns to the original question ID inside the same
+turn. Voice is accepted for questions that allow free text. Private questions
+stay out of the relay. Questions too large for the watch can be answered in
+Desk.
+
+Guidance cards remain available for twelve hours. Approval cards use the
+original deadline. Only explicit allow or deny buttons can decide an approval.
+Long operations and operations containing sensitive text open for review in
+Desk. Original-client approvals stay in the original client.
+
+For optional PushPlus delivery, set `AGENTSVIEW_CONTROL_PUSHPLUS_TOKEN` in the
+Hub's private service environment and set its public HTTPS URL. With systemd,
+one option is a root-owned mode-0600 environment file loaded with
+`EnvironmentFile=/etc/agentsview/desk-control.env` in the Hub service.
+Set
+`AGENTSVIEW_CONTROL_PUSHPLUS_ACCESS_KEY` to check the final delivery result.
+PushPlus receives a Desk link for a new approval or a failed turn. Desk stores
+the receipt and distinguishes acceptance from confirmed delivery. The Hub
+keeps the event if PushPlus is unavailable or the send result is unknown.
